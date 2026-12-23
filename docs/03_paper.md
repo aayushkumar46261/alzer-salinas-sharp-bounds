@@ -13,16 +13,16 @@ We study the Alzer–Salinas functional inequality
 $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}) \tag{AS}$$
 for real-valued functions $f : \mathbb{R} \to \mathbb{R}$. Previously, Alzer and Salinas (2020) classified solutions assuming differentiability at $0$ together with global convexity or concavity, and Fechner (2022/2023) proved that if $f(0) = 0$ and $f$ is differentiable at $0$, then $f \equiv 0$ or $f = \mathrm{id}$, while solutions with mild regularity and $f(0) \neq 0$ are globally bounded.
 
-In this note we prove four elementary, self-contained results—and formally verify all of them in Lean 4 with Mathlib (zero `sorry`, zero custom axioms):
+In this note we give self-contained, Lean 4–verified proofs (with Mathlib, zero `sorry`, zero custom axioms) that clarify the boundary of known results and **sharpen Fechner's global lower bound on $\mathbb{R}$**:
 
-1. **Universal pointwise bounds (no regularity):** Every solution satisfies $0 \le f(0) \le 2$; moreover, if $f(0) > 0$, then $f(x) \le 2$ for all $x \in \mathbb{R}$ (sharp).
-2. **Submultiplicative-shift criterion:** If $h : \mathbb{R} \to (-\infty, 1]$ satisfies $h(x)h(y) \le h(xy)$ for all $x, y \in \mathbb{R}$, then $f(x) = 1 + h(x)$ satisfies (AS). As immediate corollaries:
-   - Every arbitrary (possibly discontinuous or non-measurable) function $f : \mathbb{R} \to [2 - \sqrt{2}, \sqrt{2}]$ satisfies (AS).
+1. **Universal upper bound (reproved & formalized; known to Fechner 2022/2023):** Every solution satisfies $0 \le f(0) \le 2$; moreover, if $f(0) > 0$, then $f(x) \le 2$ for all $x \in \mathbb{R}$.
+2. **Submultiplicative-shift criterion:** If $h : \mathbb{R} \to (-\infty, 1]$ satisfies $h(x)h(y) \le h(xy)$ for all $x, y \in \mathbb{R}$, then $f(x) = 1 + h(x)$ satisfies (AS). As corollaries:
+   - Every arbitrary function $f : \mathbb{R} \to [2 - \sqrt{2}, \sqrt{2}]$ satisfies (AS) (reproved & formalized; **already established by Fechner 2022/2023**).
    - For every $(a, b) \in [0, 1]^2$, the real-analytic bounded function
      $$f_{a,b}(x) = 1 + \frac{a + b x^2}{1 + x^2}$$
      satisfies (AS), with $f_{a,b}(0) = 1 + a \in [1, 2]$ and $\lim_{|x|\to\infty} f_{a,b}(x) = 1 + b$. In particular, $C^\infty$ smoothness, boundedness, $f(0) \neq 0$, and $f'(0) = 0$ do not force $f$ to be constant.
-3. **Necessity of differentiability at $0$ when $f(0) = 0$:** The functions $f(x) = |x|$ and $f(x) = \max(x, 0)$ are continuous, convex, satisfy $f(0) = 0$, and satisfy (AS) for all $x, y \in \mathbb{R}$. Hence differentiability at $0$ cannot be removed from either the Alzer–Salinas theorem or Fechner's theorem.
-4. **Sharp bounded continuous families with $f(0) = 0$:** For any $c \in \mathbb{R}$, both the clipped absolute value $h_c(x) = \min(|x|, c)$ and the clipped positive part $p_c(x) = \min(\max(x, 0), c)$ satisfy (AS) for all $x, y \in \mathbb{R}$ if and only if $0 \le c \le 2$.
+3. **Necessity of differentiability at $0$ when $f(0) = 0$:** Both $|x|$ and $\max(x, 0)$ satisfy (AS), as do the sharp clipped families $\min(|x|, c)$ and $\min(\max(x, 0), c)$ if and only if $0 \le c \le 2$.
+4. **Main improvement — exact sharp global range $[-1, 2]$ on all of $\mathbb{R}$:** Fechner (2022/2023) proved (under mild regularity such as finite limits at $\pm 4$) that for $f(0) \neq 0$, $f$ is bounded above by $2$ on $\mathbb{R}$ and bounded below by $-1$ on $(0, \infty)$ and by **$-6$ on $\mathbb{R}$**. We improve the global lower bound on $\mathbb{R}$ from **$-6$ to $-1$**—with **no continuity, differentiability, or limit assumption** beyond boundedness below—via the doubling-orbit blowup bound $f(2^n x_0) \le -1 - 3^n(-1 - f(x_0))$, and we prove **exact sharpness** of $[-1, 2]$ via the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$), which satisfies (AS) iff $-1 \le a \le 2$.
 
 ---
 
@@ -109,7 +109,9 @@ Special cases include:
 
 ## 5. Exact Sharp Global Range $[-1, 2]$ for Bounded-Below Solutions with $f(0) > 0$
 
-In Fechner (2022/2023), it was proved that solutions of (AS) with mild regularity and $f(0) \neq 0$ are globally bounded, leaving open the optimal bounds. Here we determine the **exact, unimprovable global range $[-1, 2]$** for all bounded-below solutions with $f(0) > 0$ (with *no* continuity, differentiability, or measurability assumed!).
+In Fechner (2022/2023), it was proved that for solutions of (AS) with $f(0) \neq 0$ (under mild regularity such as finite limits at $\pm 4$), the global bounds are: from above **$2$ on $\mathbb{R}$**, and from below **$-1$ on $(0, \infty)$** and **$-6$ on $\mathbb{R}$**. (Fechner also established the universal strip $2 - \sqrt{2} \le f(x) \le \sqrt{2}$.)
+
+Here we improve Fechner's global lower bound on $\mathbb{R}$ from **$-6$ to $-1$**—with *no* continuity, differentiability, measurability, or limit assumption beyond boundedness below—and show that the resulting global range **$[-1, 2]$** is **exact and simultaneously attained**.
 
 **Theorem 5 (Exponential Blowup Below $-1$).** *Let $f : \mathbb{R} \to \mathbb{R}$ satisfy (AS) with $f(0) > 0$. If there exists $x_0 \in \mathbb{R}$ with $f(x_0) < -1$, then setting $\varepsilon := -1 - f(x_0) > 0$, we have*
 $$f(2^n x_0) \le -1 - 3^n \varepsilon \qquad \text{for all } n \in \mathbb{N}.$$
@@ -141,8 +143,18 @@ $$f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{c
 
 ## 6. Lean 4 Formal Verification & Novelty Assessment
 
-Every theorem in Sections 2–4 (Theorems 1–4, Corollaries 2.1–2.2, and the equivalent shifted formulation) is formalized in [AlzerSalinas.lean](file:///C:/Users/lazyd/.gemini/antigravity/scratch/alzer-salinas-inequality/lean/AlzerSalinas.lean) using Lean `v4.37.1` and Mathlib `v4.37.1`, with no `sorry`, no `admit`, and no custom axioms.
+Every theorem in Sections 2–5 (Theorems 1–6, Corollaries 2.1, 2.2, 5.1, and the equivalent shifted formulation) is formalized in [AlzerSalinas.lean](file:///C:/Users/lazyd/.gemini/antigravity/scratch/alzer-salinas-inequality/lean/AlzerSalinas.lean) using Lean `v4.37.1` and Mathlib `v4.37.1`, with no `sorry`, no `admit`, and no custom axioms (only `[propext, Classical.choice, Quot.sound]`).
 
-**Honest novelty assessment:** Because Springer's PDFs for Alzer–Salinas (2020) and Fechner (2022/2023) were bot-gated during our session, we could not read their full proof text to confirm whether individual elementary examples such as $|x|$ or $f \in [2-\sqrt{2}, \sqrt{2}]$ appear as remarks in those papers. We present these results as clean, completely self-contained, formally verified theorems clarifying the exact role of differentiability at $0$, convexity/concavity, and the optimal upper bound in the Alzer–Salinas inequality.
+**Attribution and honest novelty assessment:**
+- **Already established by Fechner (2022/2023) (independently reproved & Lean-verified here):**
+  - Upper bound $f(x) \le 2$ on $\mathbb{R}$ when $f(0) > 0$.
+  - Universal strip: every arbitrary function $f : \mathbb{R} \to [2 - \sqrt{2}, \sqrt{2}]$ satisfies (AS).
+  - Lower bound $f(x) \ge -1$ on $(0, \infty)$ when $f(0) > 0$.
+- **New improvement over Fechner (2022/2023) (high confidence):**
+  - Fechner's reported global lower bound on $\mathbb{R}$ is **$-6$** (under mild regularity such as finite limits at $\pm 4$). Our Theorem 5 and Corollary 5.1 improve this on $(-\infty, 0)$ all the way to **$-1$ on all of $\mathbb{R}$** for *every* bounded-below solution with $f(0) > 0$ (no regularity assumed).
+  - Theorem 6 proves **exact sharpness** of $[-1, 2]$ via the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$), which satisfies (AS) iff $-1 \le a \le 2$.
+- **Additional verified families (medium–high confidence):**
+  - The submultiplicative-shift criterion and the two-parameter real-analytic family $f_{a,b}(x) = 1 + \frac{a+bx^2}{1+x^2}$ ($a, b \in [0, 1]$), as well as the sharp clipped families $\min(|x|, c)$ and $\min(\max(x,0), c)$ iff $c \in [0, 2]$, do not appear in any indexed excerpt we located.
+- **Caveat:** Springer's full PDFs for Alzer–Salinas (2020) and Fechner (2022/2023) were bot-gated during this session, so literature comparisons rely on public abstracts, metadata, and indexed excerpts (OpenAlex, Semantic Scholar, Crossref, DNB, `lodz.pl`, zbMATH) checked through December 22, 2026.
 
-**Open question remaining:** For solutions $f : \mathbb{R} \to \mathbb{R}$ with $f(0) > 0$ (and no regularity assumed), what is the sharpest global lower bound on $f(x)$—or does there exist a discontinuous solution with $f(0) > 0$ that is unbounded below?
+**Open question remaining:** Does there exist a (necessarily discontinuous or unbounded-below) solution $f : \mathbb{R} \to \mathbb{R}$ of (AS) with $f(0) > 0$ that takes a value strictly below $-1$?

@@ -9,6 +9,12 @@ $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}).$$
 - H. Alzer and L. C. Salinas, *On the Functional Inequality $f(x)f(y)-f(xy)\le f(x)+f(y)-f(x+y)$*, Comput. Methods Funct. Theory **20** (2020), 623–627. DOI: `10.1007/s40315-020-00327-8`. (1 citation across OpenAlex, Semantic Scholar, Crossref as of Dec 22, 2026.)
 - W. Fechner, *On a Functional Inequality of Alzer and Salinas*, Comput. Methods Funct. Theory **23** (2023), 557–562. DOI: `10.1007/s40315-022-00473-1`. (0 citations across OpenAlex, Semantic Scholar, Crossref as of Dec 22, 2026.)
 
+## Main Result & Attribution
+
+For solutions $f : \mathbb{R} \to \mathbb{R}$ with $f(0) > 0$:
+- **Already established by Fechner (2022/2023)** (independently reproved & Lean-verified here): upper bound $2$ on $\mathbb{R}$, lower bound $-1$ on $(0, \infty)$ (and $-6$ on $\mathbb{R}$ under mild regularity), and the universal strip $[2 - \sqrt{2}, \sqrt{2}]$.
+- **New improvement (Lean 4–verified):** For *every* bounded-below solution with $f(0) > 0$ (no regularity assumed), we improve Fechner's global lower bound from **$-6$ to $-1$ on all of $\mathbb{R}$** via the doubling-orbit bound $f(2^n x_0) \le -1 - 3^n(-1 - f(x_0))$, and prove **exact sharpness** of $[-1, 2]$ via the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$) iff $-1 \le a \le 2$.
+
 ## Repository Structure
 
 - `docs/01_candidate_survey_and_verification.md` — Survey of 18 candidate problems, accessibility scores, and deep literature verification record.
