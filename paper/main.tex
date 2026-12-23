@@ -74,7 +74,10 @@ Evaluating \eqref{eq:AS} at $(0,0)$ yields $f(0)(f(0) - 2) \le 0$, so $0 \le f(0
 Let $f \colon \R \to \R$ be any solution of \eqref{eq:AS} (with no regularity or boundedness assumptions).
 \begin{enumerate}
   \item $0 \le f(2) \le 2$.
-  \item For every $x \in \R \setminus \{1\}$, $\bigl(f(x) - 1\bigr)\bigl(f\!\left(\frac{x}{x-1}\right) - 1\bigr) \le 1$.
+  \item For every $x \in \R \setminus \{1\}$,
+\[
+  \bigl(f(x) - 1\bigr)\biggl(f\!\left(\frac{x}{x-1}\right) - 1\biggr) \le 1.
+\]
   \item If $f(0) > 0$, then $0 \le f(1) \le 2$.
 \end{enumerate}
 \end{proposition}
@@ -96,9 +99,12 @@ Let $f \colon \R \to \R$ satisfy \eqref{eq:AS} with $f(0) > 0$. If $f(x_0) < -1$
 
 \begin{proof}
 We induct on $n$. The base case $n = 0$ holds with equality. Assuming $f(t) \le -1 - 3^k \varepsilon$ for $t := 2^k x_0$, write $f(t) = -1 - s$ with $s \ge 3^k \varepsilon > 0$. Evaluating \eqref{eq:AS} at $(t,t)$ and using $f(t^2) \le 2$ (Proposition~1) gives
-\[
-  f(2t) \le f(t^2) - f(t)^2 + 2f(t) \le 2 - (1+s)^2 - 2(1+s) = -1 - 4s - s^2 \le -1 - 3s \le -1 - 3^{k+1}\varepsilon. \qedhere
-\]
+\begin{align*}
+  f(2t)
+  &\le f(t^2) - f(t)^2 + 2f(t) \\
+  &\le 2 - (1+s)^2 - 2(1+s) \\
+  &= -1 - 4s - s^2 \le -1 - 3s \le -1 - 3^{k+1}\varepsilon. \qedhere
+\end{align*}
 \end{proof}
 
 \begin{theorem}[Eventual-tail sharp global range]\label{thm:range}
@@ -118,9 +124,12 @@ The upper bound is Proposition~1.
 a contradiction. Thus $f(t) \ge -1$ for all $t > 0$.
 
 \emph{Step 2 ($x \le 0$).} For $x = 0$, $f(0) > 0 > -1$. For $x < 0$, suppose $f(x) < -1$ and set $\varepsilon := -1 - f(x) > 0$. Choose $n \in \N$ with $n > \max(-x, (3+\varepsilon)/\varepsilon)$. Then $2^n + x > 0$, so Step~1 gives $f(2^n + x) \ge -1$. Since $f(2^n) \le 2$ and $f(x) < 0$, we have $f(2^n)f(x) \ge 2f(x)$. Evaluating \eqref{eq:AS} at $(2^n, x)$ gives
-\[
-  2f(x) - f(2^n x) \le f(2^n)f(x) - f(2^n x) \le f(2^n) + f(x) - f(2^n + x) \le 2 + f(x) + 1 = f(x) + 3,
-\]
+\begin{align*}
+  2f(x) - f(2^n x)
+  &\le f(2^n)f(x) - f(2^n x) \\
+  &\le f(2^n) + f(x) - f(2^n + x) \\
+  &\le 2 + f(x) + 1 = f(x) + 3,
+\end{align*}
 so $-f(2^n x) \le 3 - f(x) = 4 + \varepsilon$. On the other hand, Lemma~\ref{lem:blowup} gives $-f(2^n x) \ge 1 + 3^n \varepsilon > 4 + \varepsilon$, a contradiction.
 \end{proof}
 
@@ -178,7 +187,8 @@ If $h \colon \R \to (-\infty, 1]$ satisfies $h(x)h(y) \le h(xy)$ for all $x, y \
 Under \eqref{eq:AS-shifted}, $h(x)h(y) + h(x+y) - h(xy) \le 0 + 1 = 1$. For (1), $|f(t) - 1| \le M$ implies $(f(x)-1)(f(y)-1) + (f(x+y)-1) - (f(xy)-1) \le M^2 + 2M \le 1$. For (2), $h(x) = \frac{a+bx^2}{1+x^2} \le 1$, and writing $u = x^2 \ge 0$, $v = y^2 \ge 0$,
 \begin{align*}
   &(a+buv)(1+u)(1+v) - (a+bu)(a+bv)(1+uv) \\
-  &\quad = a(1-a)(1+uv) + b(1-b)uv(1+uv) + \bigl(a(1-b)+b(1-a)uv\bigr)(u+v) \ge 0,
+  &\quad = a(1-a)(1+uv) + b(1-b)uv(1+uv) \\
+  &\qquad + \bigl(a(1-b)+b(1-a)uv\bigr)(u+v) \ge 0,
 \end{align*}
 so $h(x)h(y) \le h(xy)$.
 \end{proof}
@@ -192,7 +202,15 @@ so $h(x)h(y) \le h(xy)$.
 
 \section{Formal Verification, Attribution, and Open Questions}
 
-All results in Sections~2--4 are formally verified in Lean~\texttt{v4.37.1} with Mathlib~\texttt{v4.37.1} across the modular library \texttt{lean/AlzerSalinas/\{Defs,GlobalBounds,Families\}.lean}, with zero \texttt{sorry}, zero \texttt{admit}, and only the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} (verified via \texttt{lean/Audit.lean}).
+All results in Sections~2--4 are formally verified in Lean~\texttt{v4.37.1} with Mathlib~\texttt{v4.37.1} across the modular library
+\begin{center}
+  \texttt{lean/AlzerSalinas/\{Defs,GlobalBounds,Families\}.lean},
+\end{center}
+with zero \texttt{sorry}, zero \texttt{admit}, and only the three standard Lean axioms
+\begin{center}
+  \texttt{[propext, Classical.choice, Quot.sound]}
+\end{center}
+(verified via \texttt{lean/Audit.lean}).
 
 \begin{remark}[Attribution caveat]
 Because Springer's full PDFs for \cite{AlzerSalinas2020} and \cite{Fechner2023} were bot-gated during this session, literature comparisons rely on public abstracts, metadata, and indexed excerpts (OpenAlex, Semantic Scholar, Crossref, DNB, \texttt{lodz.pl}, zbMATH) checked through December~22, 2026. The upper bound $2$, the universal strip $[2-\sqrt{2},\sqrt{2}]$, and the lower bound $-1$ on $(0,\infty)$ (along with $-6$ on $\R$ under mild regularity) are explicitly credited to \cite{Fechner2023}.

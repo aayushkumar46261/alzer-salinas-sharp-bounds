@@ -23,8 +23,9 @@ $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}). \tag{A
 4. **Rigid Attainment & Rational Exclusion on $\mathbb{Q}_{>0}$** (`eq_neg_one_forces_int_multiples`, `gt_neg_one_at_pos_rat`): Under tail boundedness below and $f(0) > 0$, any $x_0$ with $f(x_0) = -1$ forces $f(m x_0) = -1$ and $f(m x_0^2) = 2$ for every integer $m \ge 1$. Consequently, **$f(p/q) > -1$ for all positive rationals $p/q \in \mathbb{Q}_{>0}$**.
 
 ### Supporting Results
-- **Unconditional bounds** (`range_at_two`, `hyperbola_bound`, `range_at_one_of_f_zero_pos`): $0 \le f(2) \le 2$, $(f(x)-1)(f(\frac{x}{x-1})-1) \le 1$ for all $x \neq 1$, and $0 \le f(1) \le 2$ whenever $f(0) > 0$.
-- **Explicit families** (`AlzerSalinas.Families`): submultiplicative-shift criterion, two-parameter real-analytic family $f_{a,b}(x) = 1 + \frac{a+bx^2}{1+x^2}$ ($a, b \in [0, 1]$), convex non-trivial solutions $|x|$ and $\max(x, 0)$ with $f(0) = 0$, and sharp clipped families $\min(|x|, c)$ and $\min(\max(x, 0), c)$ iff $0 \le c \le 2$.
+
+- **Unconditional bounds** (`range_at_two`, `hyperbola_bound`, `range_at_one_of_f_zero_pos`): $0 \le f(2) \le 2$, $\bigl(f(x) - 1\bigr)\bigl(f(\frac{x}{x-1}) - 1\bigr) \le 1$ for all $x \neq 1$, and $0 \le f(1) \le 2$ whenever $f(0) > 0$.
+- **Explicit families** (`AlzerSalinas.Families`): submultiplicative-shift criterion, two-parameter real-analytic family $f_{a,b}(x) = 1 + \frac{a + bx^2}{1 + x^2}$ ($a, b \in [0, 1]$), convex non-trivial solutions $|x|$ and $\max(x, 0)$ with $f(0) = 0$, and sharp clipped families $\min(|x|, c)$ and $\min(\max(x, 0), c)$ iff $0 \le c \le 2$.
 
 > **Read the paper:** **[`paper/main.pdf`](paper/main.pdf)** (typeset `amsart` LaTeX PDF) · [`paper/main.tex`](paper/main.tex) (LaTeX source) · [`paper/references.bib`](paper/references.bib) (BibTeX)  
 > **Learning guide:** **[`docs/learning_guide.md`](docs/learning_guide.md)** (Calculus I–III accessible guide)
