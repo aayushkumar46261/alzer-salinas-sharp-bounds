@@ -556,4 +556,116 @@ theorem range_at_one_of_f_zero_pos {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 
   rw [h11] at h1
   constructor <;> nlinarith
 
+/-- **Eventual-Tail Global Range:** It suffices that `f` is bounded below ONLY on `[a, ∞)`
+for SOME arbitrary `a : ℝ` (e.g. `a = 10^100`, with NO assumption on `(-∞, a)` at all!).
+If `SatisfiesAS f` and `0 < f 0`, then `-1 ≤ f x ∧ f x ≤ 2` for ALL `x : ℝ`. -/
+theorem global_range_of_bddBelow_tail {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ a L : ℝ, ∀ x : ℝ, a ≤ x → L ≤ f x) (x : ℝ) : -1 ≤ f x ∧ f x ≤ 2 := by
+  obtain ⟨a, L, hL⟩ := hbdd
+  -- Step 1: `-1 ≤ f t` for every `t > 0`, since `2^n * t ≥ a` for all large `n`.
+  have hpos : ∀ t : ℝ, 0 < t → -1 ≤ f t := by
+    intro t ht
+    by_contra hlt
+    push Not at hlt
+    set ε : ℝ := -1 - f t with hε_def
+    have hε : 0 < ε := by linarith
+    have hblow := blowup_of_lt_neg_one hf h0 t hlt
+    obtain ⟨n, hn⟩ := exists_nat_gt (max (a / t) ((-1 - L) / ε))
+    have h2gt : (n : ℝ) ≤ (2 : ℝ) ^ n := by
+      have aux : ∀ m : ℕ, (m : ℝ) ≤ (2 : ℝ) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ k ih =>
+          push_cast
+          have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+          have hpow : (2 : ℝ) ^ (k + 1) = 2 * (2 : ℝ) ^ k := by ring
+          linarith
+      exact aux n
+    have h3gt : (n : ℝ) ≤ (3 : ℝ) ^ n := by
+      have aux : ∀ m : ℕ, (m : ℝ) ≤ (3 : ℝ) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ k ih =>
+          push_cast
+          have h1 : (1 : ℝ) ≤ (3 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 3)
+          have hpow : (3 : ℝ) ^ (k + 1) = 3 * (3 : ℝ) ^ k := by ring
+          linarith
+      exact aux n
+    have hge_a : a ≤ (2 : ℝ) ^ n * t := by
+      have hat : a < (n : ℝ) * t := (div_lt_iff₀ ht).mp (lt_of_le_of_lt (le_max_left _ _) hn)
+      have hnt : (n : ℝ) * t ≤ (2 : ℝ) ^ n * t := mul_le_mul_of_nonneg_right h2gt ht.le
+      linarith
+    have hLn : L ≤ f ((2 : ℝ) ^ n * t) := hL _ hge_a
+    have hbn := hblow n
+    have hmul : -1 - L < (n : ℝ) * ε := (div_lt_iff₀ hε).mp (lt_of_le_of_lt (le_max_right _ _) hn)
+    nlinarith
+  -- Step 2: invoke the half-line theorem with `L = -1` on `(0, ∞)`.
+  exact global_range_of_bddBelow_pos hf h0 ⟨-1, hpos⟩ x
+
+/-- **Rational Exclusion of `-1` on `ℚ_{>0}`:** Under the exact same tail-boundedness
+hypothesis, `f` can NEVER attain the lower bound `-1` at any positive rational `p / q`!
+(In fact, any `x₀ > 0` with `f x₀ = -1` forces `f (m * x₀) = -1` and `f (m * x₀^2) = 2`
+for all integers `m ≥ 2`.) -/
+theorem eq_neg_one_forces_int_multiples {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ a L : ℝ, ∀ x : ℝ, a ≤ x → L ≤ f x) {x₀ : ℝ} (hx₀ : f x₀ = -1) :
+    ∀ m : ℕ, 1 ≤ m → f ((m : ℝ) * x₀) = -1 ∧ f ((m : ℝ) * x₀ ^ 2) = 2 := by
+  have hr := global_range_of_bddBelow_tail hf h0 hbdd
+  intro m hm
+  induction m with
+  | zero => omega
+  | succ k ih =>
+    by_cases hk : k = 0
+    · subst hk
+      -- For `m = 1`: we know `f x₀ = -1`; get `f (x₀^2) = 2` from `(x₀, x₀)`.
+      have hsq := hf x₀ x₀
+      have h2x_lo : -1 ≤ f (x₀ + x₀) := (hr (x₀ + x₀)).1
+      have hsq_hi : f (x₀ * x₀) ≤ 2 := (hr (x₀ * x₀)).2
+      have hsq_eq : f (x₀ ^ 2) = 2 := by
+        have hx2 : x₀ ^ 2 = x₀ * x₀ := by ring
+        rw [hx2]
+        nlinarith
+      refine ⟨by simpa using hx₀, by simpa using hsq_eq⟩
+    · have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk
+      obtain ⟨ih1, _⟩ := ih hk1
+      have hstep := hf ((k : ℝ) * x₀) x₀
+      have hlo : -1 ≤ f ((k : ℝ) * x₀ + x₀) := (hr _).1
+      have hhi : f (((k : ℝ) * x₀) * x₀) ≤ 2 := (hr _).2
+      have hsum_eq : (k : ℝ) * x₀ + x₀ = ((k + 1 : ℕ) : ℝ) * x₀ := by push_cast; ring
+      have hmul_eq : ((k : ℝ) * x₀) * x₀ = (k : ℝ) * x₀ ^ 2 := by ring
+      rw [ih1, hx₀, hsum_eq, hmul_eq] at hstep
+      have hnext1 : f (((k + 1 : ℕ) : ℝ) * x₀) = -1 := by
+        have hlo' : -1 ≤ f (((k + 1 : ℕ) : ℝ) * x₀) := (hr _).1
+        have hhi' : f ((k : ℝ) * x₀ ^ 2) ≤ 2 := (hr _).2
+        nlinarith
+      -- Now evaluate at `((k+1) * x₀, x₀)` to get `f ((k+1) * x₀^2) = 2`.
+      have hstep2 := hf (((k + 1 : ℕ) : ℝ) * x₀) x₀
+      have hlo2 : -1 ≤ f (((k + 1 : ℕ) : ℝ) * x₀ + x₀) := (hr _).1
+      have hhi2 : f ((((k + 1 : ℕ) : ℝ) * x₀) * x₀) ≤ 2 := (hr _).2
+      have hmul2 : (((k + 1 : ℕ) : ℝ) * x₀) * x₀ = ((k + 1 : ℕ) : ℝ) * x₀ ^ 2 := by ring
+      rw [hnext1, hx₀, hmul2] at hstep2
+      have hnext2 : f (((k + 1 : ℕ) : ℝ) * x₀ ^ 2) = 2 := by
+        have hhi2' : f (((k + 1 : ℕ) : ℝ) * x₀ ^ 2) ≤ 2 := (hr _).2
+        nlinarith
+      exact ⟨hnext1, hnext2⟩
+
+/-- **Corollary:** Under tail boundedness below and `f 0 > 0`, `f (p / q) > -1` for ALL
+positive integers `p, q ≥ 1`! -/
+theorem gt_neg_one_at_pos_rat {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ a L : ℝ, ∀ x : ℝ, a ≤ x → L ≤ f x) {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
+    -1 < f ((p : ℝ) / (q : ℝ)) := by
+  have hlo : -1 ≤ f ((p : ℝ) / (q : ℝ)) := (global_range_of_bddBelow_tail hf h0 hbdd _).1
+  by_contra hnot
+  have heq : f ((p : ℝ) / (q : ℝ)) = -1 := le_antisymm (not_lt.mp hnot) hlo
+  have h1 := (eq_neg_one_forces_int_multiples hf h0 hbdd heq (p * p) (Nat.mul_pos hp hp)).1
+  have h2 := (eq_neg_one_forces_int_multiples hf h0 hbdd heq (p * q) (Nat.mul_pos hp hq)).2
+  have harg : ((p * p : ℕ) : ℝ) * ((p : ℝ) / (q : ℝ)) =
+      ((p * q : ℕ) : ℝ) * ((p : ℝ) / (q : ℝ)) ^ 2 := by
+    have hq0 : (q : ℝ) ≠ 0 := by positivity
+    push_cast
+    field_simp [hq0]
+  rw [harg] at h1
+  linarith
+
 end AlzerSalinas

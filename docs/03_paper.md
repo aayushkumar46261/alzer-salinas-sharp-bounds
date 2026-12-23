@@ -146,6 +146,22 @@ $$-1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R}.$$
 $$2f(x) - f(2^n x) \le f(2^n)f(x) - f(2^n x) \le f(2^n) + f(x) - f(2^n + x) \le 2 + f(x) + 1 = f(x) + 3,$$
 so $-f(2^n x) \le 3 - f(x) = 4 + \varepsilon$. On the other hand, Theorem 5 gives $-f(2^n x) \ge 1 + 3^n \varepsilon > 4 + \varepsilon$, a contradiction. $\square$
 
+**Corollary 5.3 (Eventual-Tail Hypothesis Suffices).** *Let $f : \mathbb{R} \to \mathbb{R}$ satisfy (AS) with $f(0) > 0$. It suffices that $f$ is bounded below **only on $[a, \infty)$ for some arbitrary $a \in \mathbb{R}$** (equivalently, $\liminf_{x \to +\infty} f(x) > -\infty$, with no assumption whatsoever on $(-\infty, a)$). Then*
+$$-1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R}.$$
+
+*Proof.* For any $t > 0$, choosing $n$ large enough that $2^n t \ge a$ and $3^n \varepsilon > -1 - L$ yields a contradiction if $f(t) < -1$, so $f(t) \ge -1$ for all $t > 0$. Corollary 5.2 then gives $-1 \le f(x) \le 2$ for all $x \in \mathbb{R}$. $\square$
+
+**Theorem 8 (Rigid Attainment of $-1$ and Rational Exclusion on $\mathbb{Q}_{>0}$).** *Under the hypothesis of Corollary 5.3:*
+1. *If $f(x_0) = -1$ for some $x_0 \in \mathbb{R}$, then for every integer $m \ge 1$,*
+   $$f(m x_0) = -1 \qquad \text{and} \qquad f(m x_0^2) = 2.$$
+2. *Consequently, **$f(p/q) > -1$ for every positive rational $p/q \in \mathbb{Q}_{>0}$**.*
+
+*Proof.*
+1. By induction on $m \ge 1$. For $m = 1$, evaluating (AS) at $(x_0, x_0)$ yields $1 - f(x_0^2) \le -2 - f(2x_0) \le -1$, so $f(x_0^2) \ge 2$; since $f \le 2$, we have $f(x_0^2) = 2$. For the inductive step from $k$ to $k+1$, evaluating (AS) at $(k x_0, x_0)$ gives $1 - f(k x_0^2) \le -2 - f((k+1)x_0)$, which with $f(k x_0^2) \le 2$ and $f((k+1)x_0) \ge -1$ forces $f((k+1)x_0) = -1$. Then evaluating at $((k+1)x_0, x_0)$ similarly forces $f((k+1)x_0^2) = 2$.
+2. If $f(p/q) = -1$ with integers $p, q \ge 1$, part 1 applied to $m = p^2$ and $m = pq$ yields
+   $$-1 = f\!\left(p^2 \cdot \frac{p}{q}\right) = f\!\left(\frac{p^3}{q}\right) = f\!\left(pq \cdot \frac{p^2}{q^2}\right) = 2,$$
+   a contradiction. $\square$
+
 **Theorem 7 (Unconditional Hyperbola & Pointwise Bounds).** *Let $f : \mathbb{R} \to \mathbb{R}$ be any solution of (AS) (with no regularity and no boundedness assumptions).*
 1. *$0 \le f(2) \le 2$.*
 2. *For every $x \in \mathbb{R} \setminus \{1\}$, $(f(x) - 1)\!\left(f\!\left(\frac{x}{x-1}\right) - 1\right) \le 1$.*
