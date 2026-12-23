@@ -1,0 +1,116 @@
+# Explicit Families and Sharp Structural Bounds for the Alzer–Salinas Functional Inequality
+
+**Author:** Autonomous Mathematical Research Project (December 22, 2026)  
+**Primary Sources Investigated:**
+- H. Alzer and L. C. Salinas, *On the Functional Inequality $f(x)f(y)-f(xy)\le f(x)+f(y)-f(x+y)$*, Comput. Methods Funct. Theory **20** (2020), 623–627. DOI: `10.1007/s40315-020-00327-8`.
+- W. Fechner, *On a Functional Inequality of Alzer and Salinas*, Comput. Methods Funct. Theory **23** (2023), 557–562 (online 2022). DOI: `10.1007/s40315-022-00473-1`.
+
+---
+
+## Abstract
+
+We study the Alzer–Salinas functional inequality
+$$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}) \tag{AS}$$
+for real-valued functions $f : \mathbb{R} \to \mathbb{R}$. Previously, Alzer and Salinas (2020) classified solutions assuming differentiability at $0$ together with global convexity or concavity, and Fechner (2022/2023) proved that if $f(0) = 0$ and $f$ is differentiable at $0$, then $f \equiv 0$ or $f = \mathrm{id}$, while solutions with mild regularity and $f(0) \neq 0$ are globally bounded.
+
+In this note we prove four elementary, self-contained results—and formally verify all of them in Lean 4 with Mathlib (zero `sorry`, zero custom axioms):
+
+1. **Universal pointwise bounds (no regularity):** Every solution satisfies $0 \le f(0) \le 2$; moreover, if $f(0) > 0$, then $f(x) \le 2$ for all $x \in \mathbb{R}$ (sharp).
+2. **Submultiplicative-shift criterion:** If $h : \mathbb{R} \to (-\infty, 1]$ satisfies $h(x)h(y) \le h(xy)$ for all $x, y \in \mathbb{R}$, then $f(x) = 1 + h(x)$ satisfies (AS). As immediate corollaries:
+   - Every arbitrary (possibly discontinuous or non-measurable) function $f : \mathbb{R} \to [2 - \sqrt{2}, \sqrt{2}]$ satisfies (AS).
+   - For every $(a, b) \in [0, 1]^2$, the real-analytic bounded function
+     $$f_{a,b}(x) = 1 + \frac{a + b x^2}{1 + x^2}$$
+     satisfies (AS), with $f_{a,b}(0) = 1 + a \in [1, 2]$ and $\lim_{|x|\to\infty} f_{a,b}(x) = 1 + b$. In particular, $C^\infty$ smoothness, boundedness, $f(0) \neq 0$, and $f'(0) = 0$ do not force $f$ to be constant.
+3. **Necessity of differentiability at $0$ when $f(0) = 0$:** The functions $f(x) = |x|$ and $f(x) = \max(x, 0)$ are continuous, convex, satisfy $f(0) = 0$, and satisfy (AS) for all $x, y \in \mathbb{R}$. Hence differentiability at $0$ cannot be removed from either the Alzer–Salinas theorem or Fechner's theorem.
+4. **Sharp bounded continuous families with $f(0) = 0$:** For any $c \in \mathbb{R}$, both the clipped absolute value $h_c(x) = \min(|x|, c)$ and the clipped positive part $p_c(x) = \min(\max(x, 0), c)$ satisfy (AS) for all $x, y \in \mathbb{R}$ if and only if $0 \le c \le 2$.
+
+---
+
+## 1. Introduction and Literature Context
+
+Alzer and Salinas (2020) introduced the inequality (AS), comparing the multiplicative defect $f(x)f(y) - f(xy)$ with the additive defect $f(x) + f(y) - f(x+y)$. A search across OpenAlex, Semantic Scholar, and Crossref (checked through December 22, 2026) shows only one citing paper for Alzer–Salinas (2020)—namely Fechner (2022/2023)—and zero citing papers for Fechner (2022/2023).
+
+A key structural reformulation comes from writing $g(x) := f(x) - 1$. Expanding $(g(x)+1)(g(y)+1) - (g(xy)+1) \le (g(x)+1) + (g(y)+1) - (g(x+y)+1)$ and canceling $g(x) + g(y) + 1$ yields the equivalent inequality:
+$$g(x)g(y) + g(x+y) - g(xy) \le 1 \qquad (x, y \in \mathbb{R}). \tag{AS'}$$
+
+---
+
+## 2. Universal Pointwise Bounds (No Regularity)
+
+**Theorem 1.** *Let $f : \mathbb{R} \to \mathbb{R}$ be any function satisfying (AS).*
+1. *$0 \le f(0) \le 2$.*
+2. *If $f(0) > 0$, then $f(x) \le 2$ for all $x \in \mathbb{R}$.*
+
+*Proof.*
+1. Setting $x = y = 0$ in (AS) gives $f(0)^2 - f(0) \le f(0)$, i.e., $f(0)(f(0) - 2) \le 0$. Thus $0 \le f(0) \le 2$.
+2. Setting $y = 0$ in (AS) gives $f(x)f(0) - f(0) \le f(x) + f(0) - f(x) = f(0)$, i.e., $f(0)(f(x) - 2) \le 0$. Since $f(0) > 0$, dividing by $f(0)$ gives $f(x) \le 2$. $\square$
+
+---
+
+## 3. Submultiplicative-Shift Theorem and $C^\infty$ Solutions
+
+**Theorem 2.** *Let $h : \mathbb{R} \to (-\infty, 1]$ satisfy $h(x)h(y) \le h(xy)$ for all $x, y \in \mathbb{R}$. Then $f(x) := 1 + h(x)$ satisfies (AS) for all $x, y \in \mathbb{R}$.*
+
+*Proof.* With $g(x) = f(x) - 1 = h(x)$, we have
+$$g(x)g(y) + g(x+y) - g(xy) = \big(h(x)h(y) - h(xy)\big) + h(x+y) \le 0 + 1 = 1.$$
+By (AS'), $f$ satisfies (AS). $\square$
+
+**Corollary 2.1 (Universal Strip).** *Every arbitrary function $f : \mathbb{R} \to [2 - \sqrt{2}, \sqrt{2}]$ satisfies (AS).*
+
+*Proof.* Set $g(x) = f(x) - 1$. Then $|g(x)| \le \sqrt{2} - 1$ for all $x \in \mathbb{R}$. Hence
+$$g(x)g(y) + g(x+y) - g(xy) \le (\sqrt{2}-1)^2 + 2(\sqrt{2}-1) = (3 - 2\sqrt{2}) + (2\sqrt{2} - 2) = 1. \qquad \square$$
+
+**Corollary 2.2 (Two-Parameter Real-Analytic Family).** *For every $a, b \in [0, 1]$, the function*
+$$f_{a,b}(x) = 1 + \frac{a + b x^2}{1 + x^2}$$
+*satisfies (AS) for all $x, y \in \mathbb{R}$.*
+
+*Proof.* Let $h(x) = \frac{a + b x^2}{1 + x^2}$. Since $a, b \le 1$, we have $a + b x^2 \le 1 + x^2$, so $h(x) \le 1$. Writing $u = x^2 \ge 0$ and $v = y^2 \ge 0$, the condition $h(x)h(y) \le h(xy)$ is equivalent to
+$$(a + b uv)(1+u)(1+v) - (a + bu)(a + bv)(1 + uv) \ge 0.$$
+Expanding the left-hand side gives the exact identity
+$$a(1-a)(1 + uv) + b(1-b)uv(1 + uv) + \big(a(1-b) + b(1-a)uv\big)(u + v).$$
+Since $a, b \in [0, 1]$ and $u, v \ge 0$, every term is nonnegative. By Theorem 2, $f_{a,b}$ satisfies (AS). $\square$
+
+Special cases include:
+- $f_{0,1}(x) = 1 + \frac{x^2}{1+x^2} = 2 - \frac{1}{1+x^2}$, a $C^\infty$ non-constant bounded solution with $f_{0,1}(0) = 1$.
+- $f_{1,0}(x) = 1 + \frac{1}{1+x^2}$, a $C^\infty$ non-constant bounded solution with $f_{1,0}(0) = 2$ (showing the upper bound $2$ in Theorem 1 is attained by a non-constant analytic function).
+
+---
+
+## 4. Continuous Non-Trivial Solutions with $f(0) = 0$
+
+**Theorem 3.** *Both $f(x) = |x|$ and $f(x) = \max(x, 0)$ satisfy (AS) for all $x, y \in \mathbb{R}$.*
+
+*Proof.*
+- For $f(x) = |x|$, $|x||y| - |xy| = 0 \le |x| + |y| - |x+y|$ by the triangle inequality.
+- For $f(x) = \max(x, 0)$, consider the four sign cases of $(x, y)$:
+  1. $x, y \ge 0$: LHS $= xy - xy = 0 = x + y - (x+y) =$ RHS.
+  2. $x \ge 0, y < 0$: LHS $= 0 - 0 = 0 \le x - \max(x+y, 0) =$ RHS since $x+y < x$ and $0 \le x$.
+  3. $x < 0, y \ge 0$: symmetric to Case 2.
+  4. $x < 0, y < 0$: LHS $= -xy < 0 = 0 + 0 - 0 =$ RHS. $\square$
+
+**Theorem 4 (Sharp Clipped Families).** *For any $c \in \mathbb{R}$:*
+1. *$h_c(x) = \min(|x|, c)$ satisfies (AS) for all $x, y \in \mathbb{R}$ iff $0 \le c \le 2$.*
+2. *$p_c(x) = \min(\max(x, 0), c)$ satisfies (AS) for all $x, y \in \mathbb{R}$ iff $0 \le c \le 2$.*
+
+*Proof.*
+*Necessity:* In both cases, evaluating at $(x, y) = (0, 0)$ gives $\min(0, c)^2 - \min(0, c) \le \min(0, c)$, which forces $c \ge 0$ (if $c < 0$, then $c^2 - c \le c$ gives $c(c-2) \le 0$, contradicting $c < 0$). Evaluating at $(x, y) = (c, c)$ gives $c^2 - \min(c^2, c) \le 2c - \min(2c, c) = c$. If $c > 2$, then $c^2 > c$, so $c^2 - c \le c$, contradicting $c > 2$. Hence $0 \le c \le 2$.
+
+*Sufficiency for $h_c$:* First note that $h_c$ is subadditive: if $|x| \le c$ and $|y| \le c$, then $h_c(x+y) \le |x+y| \le |x| + |y| = h_c(x) + h_c(y)$; otherwise at least one of $h_c(x), h_c(y)$ equals $c \ge h_c(x+y)$, and the other is nonnegative. Now fix $x, y \in \mathbb{R}$:
+- If $|x|, |y| \le c$:
+  - If $|xy| \le c$, LHS $= |xy| - |xy| = 0 \le$ RHS by subadditivity.
+  - If $|xy| > c$, we need $|xy| - c \le |x| + |y| - h_c(x+y)$. Since $h_c(x+y) \le c$, it suffices to show $|xy| \le |x| + |y|$, i.e., $(|x|-1)(|y|-1) \le 1$, which holds since $|x|, |y| \in [0, 2]$ implies $|x|-1, |y|-1 \in [-1, 1]$.
+- If $|x| \le c < |y|$: we need $c h_c(x) - h_c(xy) \le c + h_c(x) - h_c(x+y)$. Since $h_c(x+y) \le c$, it suffices to show $(c-1) h_c(x) \le h_c(xy)$. If $c \le 1$, the LHS is $\le 0 \le$ RHS. If $1 < c \le 2$, then $|y| > c > 1$, so $|xy| \ge |x|$, hence $h_c(xy) \ge h_c(x) \ge (c-1)h_c(x)$ since $c - 1 \le 1$.
+- If $|y| \le c < |x|$: symmetric.
+- If $|x|, |y| > c$: we need $c^2 - h_c(xy) \le 2c - h_c(x+y)$. Since $h_c(x+y) \le c$, it suffices to show $c(c-1) \le h_c(xy)$. If $c \le 1$, LHS $\le 0 \le$ RHS. If $1 < c \le 2$, then $|xy| > c^2 > c$, so $h_c(xy) = c \ge c(c-1)$.
+
+*Sufficiency for $p_c$:* For $x, y \ge 0$, $p_c$ coincides with $h_c$. For $x \ge 0, y < 0$, $p_c(y) = p_c(xy) = 0$ and $p_c(x+y) \le p_c(x)$ by monotonicity, so LHS $= 0 \le$ RHS. For $x < 0, y \ge 0$, symmetric. For $x, y < 0$, $p_c(x) = p_c(y) = p_c(x+y) = 0$ and $p_c(xy) \ge 0$, so LHS $= -p_c(xy) \le 0 =$ RHS. $\square$
+
+---
+
+## 5. Lean 4 Formal Verification & Novelty Assessment
+
+Every theorem in Sections 2–4 (Theorems 1–4, Corollaries 2.1–2.2, and the equivalent shifted formulation) is formalized in [AlzerSalinas.lean](file:///C:/Users/lazyd/.gemini/antigravity/scratch/alzer-salinas-inequality/lean/AlzerSalinas.lean) using Lean `v4.37.1` and Mathlib `v4.37.1`, with no `sorry`, no `admit`, and no custom axioms.
+
+**Honest novelty assessment:** Because Springer's PDFs for Alzer–Salinas (2020) and Fechner (2022/2023) were bot-gated during our session, we could not read their full proof text to confirm whether individual elementary examples such as $|x|$ or $f \in [2-\sqrt{2}, \sqrt{2}]$ appear as remarks in those papers. We present these results as clean, completely self-contained, formally verified theorems clarifying the exact role of differentiability at $0$, convexity/concavity, and the optimal upper bound in the Alzer–Salinas inequality.
+
+**Open question remaining:** For solutions $f : \mathbb{R} \to \mathbb{R}$ with $f(0) > 0$ (and no regularity assumed), what is the sharpest global lower bound on $f(x)$—or does there exist a discontinuous solution with $f(0) > 0$ that is unbounded below?
