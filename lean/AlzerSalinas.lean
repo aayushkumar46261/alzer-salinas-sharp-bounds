@@ -440,4 +440,120 @@ theorem step_satisfiesAS_iff (a : ℝ) :
       simp only [not_lt.mpr hx, not_lt.mpr hy, hxy, hsum, ↓reduceIte]
       norm_num
 
+/-- **Exact Global Range (Half-Line Hypothesis!):** If `f` satisfies (AS) with `f 0 > 0`
+and is bounded below ONLY on `(0, ∞)` (NO assumption whatsoever on `(-∞, 0)`!), then
+`-1 ≤ f x ≤ 2` for ALL `x : ℝ`. -/
+theorem neg_one_le_of_bddBelow_pos {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ L : ℝ, ∀ x : ℝ, 0 < x → L ≤ f x) (x : ℝ) : -1 ≤ f x := by
+  obtain ⟨L, hL⟩ := hbdd
+  -- Step 1: `-1 ≤ f t` for every `t > 0` (doubling orbit stays in `(0, ∞)`).
+  have hpos : ∀ t : ℝ, 0 < t → -1 ≤ f t := by
+    intro t ht
+    by_contra hlt
+    push Not at hlt
+    set ε : ℝ := -1 - f t with hε_def
+    have hε : 0 < ε := by linarith
+    have hblow := blowup_of_lt_neg_one hf h0 t hlt
+    obtain ⟨n, hn⟩ := exists_nat_gt ((-1 - L) / ε)
+    have h3gt : (n : ℝ) ≤ (3 : ℝ) ^ n := by
+      have aux : ∀ m : ℕ, (m : ℝ) ≤ (3 : ℝ) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ k ih =>
+          push_cast
+          have h1 : (1 : ℝ) ≤ (3 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 3)
+          have hpow : (3 : ℝ) ^ (k + 1) = 3 * (3 : ℝ) ^ k := by ring
+          linarith
+      exact aux n
+    have hmul : -1 - L < (n : ℝ) * ε := (div_lt_iff₀ hε).mp hn
+    have hbn := hblow n
+    have h2pos : 0 < (2 : ℝ) ^ n * t := mul_pos (by positivity) ht
+    have hLn := hL ((2 : ℝ) ^ n * t) h2pos
+    nlinarith
+  -- Step 2: deduce `-1 ≤ f x` for `x = 0` and `x < 0`.
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · -- Case `x < 0`: evaluate (AS) at `(2^n, x)` for large `n`.
+    by_contra hlt
+    push Not at hlt
+    set ε : ℝ := -1 - f x with hε_def
+    have hε : 0 < ε := by linarith
+    have hblow := blowup_of_lt_neg_one hf h0 x hlt
+    obtain ⟨n, hn⟩ := exists_nat_gt (max (-x) ((3 + ε) / ε))
+    have h2gt : (n : ℝ) ≤ (2 : ℝ) ^ n := by
+      have aux : ∀ m : ℕ, (m : ℝ) ≤ (2 : ℝ) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ k ih =>
+          push_cast
+          have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+          have hpow : (2 : ℝ) ^ (k + 1) = 2 * (2 : ℝ) ^ k := by ring
+          linarith
+      exact aux n
+    have h3gt : (n : ℝ) ≤ (3 : ℝ) ^ n := by
+      have aux : ∀ m : ℕ, (m : ℝ) ≤ (3 : ℝ) ^ m := by
+        intro m
+        induction m with
+        | zero => norm_num
+        | succ k ih =>
+          push_cast
+          have h1 : (1 : ℝ) ≤ (3 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 3)
+          have hpow : (3 : ℝ) ^ (k + 1) = 3 * (3 : ℝ) ^ k := by ring
+          linarith
+      exact aux n
+    have h2n_pos : 0 < (2 : ℝ) ^ n := by positivity
+    have hsum_pos : 0 < (2 : ℝ) ^ n + x := by
+      have : -x < (n : ℝ) := lt_of_le_of_lt (le_max_left _ _) hn
+      linarith
+    have hf_sum : -1 ≤ f ((2 : ℝ) ^ n + x) := hpos _ hsum_pos
+    have hf_2n : f ((2 : ℝ) ^ n) ≤ 2 := le_two_of_f_zero_pos hf h0 _
+    have hstep := hf ((2 : ℝ) ^ n) x
+    have hprod_ge : 2 * f x ≤ f ((2 : ℝ) ^ n) * f x :=
+      mul_le_mul_of_nonpos_right hf_2n (by linarith)
+    have hbn := hblow n
+    have h3mul : 3 + ε < (n : ℝ) * ε := (div_lt_iff₀ hε).mp (lt_of_le_of_lt (le_max_right _ _) hn)
+    nlinarith
+  · linarith
+  · exact hpos x hx
+
+/-- **Sharp Global Range from Half-Line Boundedness:** Every solution of (AS) with `f 0 > 0`
+that is bounded below on `(0, ∞)` satisfies `-1 ≤ f x ≤ 2` on ALL of `ℝ`. -/
+theorem global_range_of_bddBelow_pos {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ L : ℝ, ∀ x : ℝ, 0 < x → L ≤ f x) (x : ℝ) : -1 ≤ f x ∧ f x ≤ 2 :=
+  ⟨neg_one_le_of_bddBelow_pos hf h0 hbdd x, le_two_of_f_zero_pos hf h0 x⟩
+
+/-! ## 6. Unconditional Hyperbola & Pointwise Bounds (No Regularity, No Boundedness) -/
+
+/-- For ANY solution of (AS) with NO hypotheses at all, `0 ≤ f 2 ≤ 2`
+(since `2 * 2 = 2 + 2 = 4`, so `f 4` cancels completely). -/
+theorem range_at_two {f : ℝ → ℝ} (hf : SatisfiesAS f) : 0 ≤ f 2 ∧ f 2 ≤ 2 := by
+  have h := hf 2 2
+  have h4 : (2 : ℝ) * 2 = 2 + 2 := by norm_num
+  rw [h4] at h
+  constructor <;> nlinarith
+
+/-- Unconditional hyperbola inequality: for ANY solution of (AS) and ANY `x ≠ 1`,
+`(f x - 1) * (f (x / (x - 1)) - 1) ≤ 1` (since `x * y = x + y` cancels `f (x * y)`). -/
+theorem hyperbola_bound {f : ℝ → ℝ} (hf : SatisfiesAS f) {x : ℝ} (hx : x ≠ 1) :
+    (f x - 1) * (f (x / (x - 1)) - 1) ≤ 1 := by
+  have hsub : x - 1 ≠ 0 := sub_ne_zero.mpr hx
+  have heq : x * (x / (x - 1)) = x + x / (x - 1) := by
+    field_simp [hsub]
+    ring
+  have h := hf x (x / (x - 1))
+  rw [heq] at h
+  nlinarith
+
+/-- If `f` satisfies (AS) with `f 0 > 0`, then `0 ≤ f 1 ≤ 2` with NO boundedness assumption. -/
+theorem range_at_one_of_f_zero_pos {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0) :
+    0 ≤ f 1 ∧ f 1 ≤ 2 := by
+  have h1 := hf 1 1
+  simp only [mul_one] at h1
+  have h2lo : 0 ≤ f 2 := (range_at_two hf).1
+  have h1hi : f 1 ≤ 2 := le_two_of_f_zero_pos hf h0 1
+  have h11 : (1 : ℝ) + 1 = 2 := by norm_num
+  rw [h11] at h1
+  constructor <;> nlinarith
+
 end AlzerSalinas

@@ -13,7 +13,10 @@ $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}).$$
 
 For solutions $f : \mathbb{R} \to \mathbb{R}$ with $f(0) > 0$:
 - **Already established by Fechner (2022/2023)** (independently reproved & Lean-verified here): upper bound $2$ on $\mathbb{R}$, lower bound $-1$ on $(0, \infty)$ (and $-6$ on $\mathbb{R}$ under mild regularity), and the universal strip $[2 - \sqrt{2}, \sqrt{2}]$.
-- **New improvement (Lean 4–verified):** For *every* bounded-below solution with $f(0) > 0$ (no regularity assumed), we improve Fechner's global lower bound from **$-6$ to $-1$ on all of $\mathbb{R}$** via the doubling-orbit bound $f(2^n x_0) \le -1 - 3^n(-1 - f(x_0))$, and prove **exact sharpness** of $[-1, 2]$ via the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$) iff $-1 \le a \le 2$.
+- **New improvement (Lean 4–verified):**
+  - If $f(0) > 0$ and $f$ is bounded below **only on $(0, \infty)$** (with *no* regularity or boundedness assumed on $(-\infty, 0)$), we improve Fechner's global lower bound from **$-6$ to $-1$ on all of $\mathbb{R}$** via the doubling-orbit bound $f(2^n x_0) \le -1 - 3^n(-1 - f(x_0))$ combined with evaluating (AS) at $(2^n, x)$.
+  - **Exact sharpness** of $[-1, 2]$ is proved via the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$), which satisfies (AS) iff $-1 \le a \le 2$.
+  - **Unconditional bounds (no regularity, no boundedness):** $0 \le f(2) \le 2$, $(f(x)-1)(f(\frac{x}{x-1})-1) \le 1$ for all $x \neq 1$, and $0 \le f(1) \le 2$ whenever $f(0) > 0$.
 
 ## Repository Structure
 

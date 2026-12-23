@@ -139,6 +139,23 @@ $$f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{c
 3. $x < 0, y \ge 0$: if $y = 0$, LHS $= 2a - 2 \le 2 = a + 2 - a =$ RHS since $a \le 2$. If $y > 0$, then $xy < 0$, so LHS $= 2a - a = a \le a + 2 - f_a(x+y) =$ RHS since $f_a(x+y) \le 2$.
 4. $x \ge 0, y < 0$: symmetric to Case 3. $\square$
 
+**Corollary 5.2 (Half-Line Hypothesis Suffices).** *Let $f : \mathbb{R} \to \mathbb{R}$ satisfy (AS) with $f(0) > 0$. If $f$ is bounded below **only on $(0, \infty)$** (with no assumption whatsoever on $(-\infty, 0)$), then*
+$$-1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R}.$$
+
+*Proof.* For any $t > 0$, the doubling orbit $2^n t$ stays in $(0, \infty)$, so Theorem 5 forces $f(t) \ge -1$ for all $t > 0$. Next, suppose for contradiction that $f(x) < -1$ for some $x < 0$, and set $\varepsilon := -1 - f(x) > 0$. Choose $n \in \mathbb{N}$ large enough that $2^n > -x$ and $3^n \varepsilon > 3 + \varepsilon$. Since $2^n + x > 0$, we have $f(2^n + x) \ge -1$; since $f(2^n) \le 2$ and $f(x) < 0$, we have $f(2^n)f(x) \ge 2f(x)$. Evaluating (AS) at $(2^n, x)$ yields
+$$2f(x) - f(2^n x) \le f(2^n)f(x) - f(2^n x) \le f(2^n) + f(x) - f(2^n + x) \le 2 + f(x) + 1 = f(x) + 3,$$
+so $-f(2^n x) \le 3 - f(x) = 4 + \varepsilon$. On the other hand, Theorem 5 gives $-f(2^n x) \ge 1 + 3^n \varepsilon > 4 + \varepsilon$, a contradiction. $\square$
+
+**Theorem 7 (Unconditional Hyperbola & Pointwise Bounds).** *Let $f : \mathbb{R} \to \mathbb{R}$ be any solution of (AS) (with no regularity and no boundedness assumptions).*
+1. *$0 \le f(2) \le 2$.*
+2. *For every $x \in \mathbb{R} \setminus \{1\}$, $(f(x) - 1)\!\left(f\!\left(\frac{x}{x-1}\right) - 1\right) \le 1$.*
+3. *If $f(0) > 0$, then $0 \le f(1) \le 2$.*
+
+*Proof.*
+1. At $(x, y) = (2, 2)$, $xy = x + y = 4$, so $f(4)$ cancels and (AS) reduces to $f(2)^2 \le 2f(2)$, i.e., $0 \le f(2) \le 2$.
+2. For $x \neq 1$, $y := \frac{x}{x-1}$ satisfies $xy = x + y$, so $f(xy)$ cancels and (AS) reduces to $f(x)f(y) \le f(x) + f(y)$, i.e., $(f(x)-1)(f(y)-1) \le 1$.
+3. At $(x, y) = (1, 1)$, (AS) gives $f(1)^2 - f(1) \le 2f(1) - f(2) \le 2f(1)$ (by part 1), so $f(1)^2 \le 3f(1)$, forcing $f(1) \ge 0$; Theorem 1 gives $f(1) \le 2$. $\square$
+
 ---
 
 ## 6. Lean 4 Formal Verification & Novelty Assessment
