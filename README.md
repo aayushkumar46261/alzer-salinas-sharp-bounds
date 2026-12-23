@@ -32,10 +32,8 @@ $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}). \tag{A
 .
 ├── LICENSE
 ├── README.md
-├── docs/
-│   ├── 01_candidate_survey_and_verification.md   # 18-candidate survey & citation audit
-│   ├── 02_learning_guide.md                      # Calculus I–III accessible guide
-│   └── 03_paper.md                               # Full self-contained mathematical paper
+├── paper/
+│   └── PAPER.md                                  # Complete self-contained paper & proofs
 ├── lean/
 │   ├── lean-toolchain                            # leanprover/lean4:v4.37.1
 │   ├── lakefile.toml                             # Mathlib v4.37.1 configuration
