@@ -1,0 +1,283 @@
+import AlzerSalinas.Defs
+import Mathlib.Tactic.Positivity
+
+/-!
+# Explicit Solution Families
+
+Supporting families illustrating the solution landscape of the Alzer–Salinas inequality:
+- Submultiplicative-shift criterion (`satisfiesAS_of_submultiplicative_shift`)
+- Universal strip `[1 - M, 1 + M]` for `M ≥ 0, M^2 + 2M ≤ 1` (Fechner 2022/2023)
+- Two-parameter real-analytic bounded family `f_{a,b}(x) = 1 + (a + b x^2) / (1 + x^2)`
+- Continuous convex non-trivial solutions `|x|` and `max x 0` with `f 0 = 0`
+- Sharp clipped families `min |x| c` and `min (max x 0) c` iff `0 ≤ c ≤ 2`
+-/
+
+namespace AlzerSalinas
+
+/-! ## Submultiplicative-Shift Criterion and Real-Analytic Families -/
+
+/-- If `h : ℝ → ℝ` satisfies `h x ≤ 1` and `h x * h y ≤ h (x * y)` for all `x, y`,
+then `f x = 1 + h x` satisfies (AS). -/
+theorem satisfiesAS_of_submultiplicative_shift {h : ℝ → ℝ}
+    (h_le : ∀ x : ℝ, h x ≤ 1)
+    (h_sub : ∀ x y : ℝ, h x * h y ≤ h (x * y)) :
+    SatisfiesAS (fun x => 1 + h x) := by
+  rw [satisfiesAS_iff_shifted]
+  intro x y
+  have h1 := h_sub x y
+  have h2 := h_le (x + y)
+  linarith
+
+/-- Universal strip (known to Fechner 2022/2023 for `M = √2 - 1`): every arbitrary
+function `f : ℝ → [1 - M, 1 + M]` with `0 ≤ M` and `M^2 + 2M ≤ 1` satisfies (AS). -/
+theorem satisfiesAS_of_mem_strip {f : ℝ → ℝ} {M : ℝ}
+    (hM0 : 0 ≤ M) (hM : M ^ 2 + 2 * M ≤ 1)
+    (hlo : ∀ x : ℝ, 1 - M ≤ f x)
+    (hhi : ∀ x : ℝ, f x ≤ 1 + M) :
+    SatisfiesAS f := by
+  rw [satisfiesAS_iff_shifted]
+  intro x y
+  have hax : |f x - 1| ≤ M := by
+    rw [abs_le]; constructor <;> linarith [hlo x, hhi x]
+  have hay : |f y - 1| ≤ M := by
+    rw [abs_le]; constructor <;> linarith [hlo y, hhi y]
+  have hprod : (f x - 1) * (f y - 1) ≤ M ^ 2 := by
+    have := mul_le_mul hax hay (abs_nonneg _) hM0
+    calc (f x - 1) * (f y - 1)
+        ≤ |(f x - 1) * (f y - 1)| := le_abs_self _
+      _ = |f x - 1| * |f y - 1| := abs_mul _ _
+      _ ≤ M * M := this
+      _ = M ^ 2 := by ring
+  have hadd : f (x + y) - 1 ≤ M := by linarith [hhi (x + y)]
+  have hmul : -(f (x * y) - 1) ≤ M := by linarith [hlo (x * y)]
+  linarith
+
+/-- Two-parameter real-analytic bounded family:
+`f_{a,b}(x) = 1 + (a + b * x^2) / (1 + x^2)` satisfies (AS) for all `a, b ∈ [0, 1]`. -/
+theorem rational_family_satisfiesAS {a b : ℝ}
+    (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
+    SatisfiesAS (fun x => 1 + (a + b * x ^ 2) / (1 + x ^ 2)) := by
+  apply satisfiesAS_of_submultiplicative_shift
+  · intro x
+    have hpos : 0 < 1 + x ^ 2 := by positivity
+    rw [div_le_one hpos]
+    nlinarith [sq_nonneg x]
+  · intro x y
+    have hpx : 0 < 1 + x ^ 2 := by positivity
+    have hpy : 0 < 1 + y ^ 2 := by positivity
+    have hpxy : 0 < 1 + (x * y) ^ 2 := by positivity
+    rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos hpx hpy) hpxy]
+    have hdiff :
+        (a + b * (x * y) ^ 2) * ((1 + x ^ 2) * (1 + y ^ 2)) -
+          (a + b * x ^ 2) * (a + b * y ^ 2) * (1 + (x * y) ^ 2) =
+        a * (1 - a) * (1 + x ^ 2 * y ^ 2) +
+          b * (1 - b) * (x ^ 2 * y ^ 2) * (1 + x ^ 2 * y ^ 2) +
+          (a * (1 - b) + b * (1 - a) * (x ^ 2 * y ^ 2)) * (x ^ 2 + y ^ 2) := by
+      ring
+    have hnn :
+        0 ≤ a * (1 - a) * (1 + x ^ 2 * y ^ 2) +
+          b * (1 - b) * (x ^ 2 * y ^ 2) * (1 + x ^ 2 * y ^ 2) +
+          (a * (1 - b) + b * (1 - a) * (x ^ 2 * y ^ 2)) * (x ^ 2 + y ^ 2) := by
+      positivity
+    linarith
+
+/-- Non-constant real-analytic solution with `f₁ 0 = 1`. -/
+theorem f1_satisfiesAS : SatisfiesAS (fun x => 1 + x ^ 2 / (1 + x ^ 2)) := by
+  simpa using rational_family_satisfiesAS (a := 0) (b := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- Non-constant real-analytic solution attaining the sharp upper bound `2` at `x = 0`. -/
+theorem f2_satisfiesAS : SatisfiesAS (fun x => 1 + 1 / (1 + x ^ 2)) := by
+  simpa using rational_family_satisfiesAS (a := 1) (b := 0)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-! ## Continuous Non-Trivial Solutions with `f 0 = 0` -/
+
+/-- `f x = |x|` satisfies (AS): continuous, convex, `f 0 = 0`, non-trivial. -/
+theorem abs_satisfiesAS : SatisfiesAS (fun x => |x|) := by
+  intro x y
+  dsimp only
+  rw [abs_mul]
+  linarith [abs_add_le x y]
+
+/-- `f x = max x 0` satisfies (AS): continuous, convex, `f 0 = 0`, non-trivial. -/
+theorem pos_part_satisfiesAS : SatisfiesAS (fun x => max x 0) := by
+  intro x y
+  dsimp only
+  by_cases hx : 0 ≤ x <;> by_cases hy : 0 ≤ y
+  · have hxy : 0 ≤ x * y := mul_nonneg hx hy
+    have hsum : 0 ≤ x + y := add_nonneg hx hy
+    simp only [max_eq_left hx, max_eq_left hy, max_eq_left hxy, max_eq_left hsum]
+    linarith
+  · push Not at hy
+    have hxy : x * y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hx hy.le
+    simp only [max_eq_left hx, max_eq_right hy.le, max_eq_right hxy]
+    have hle : max (x + y) 0 ≤ x := max_le (by linarith) hx
+    linarith
+  · push Not at hx
+    have hxy : x * y ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hx.le hy
+    simp only [max_eq_right hx.le, max_eq_left hy, max_eq_right hxy]
+    have hle : max (x + y) 0 ≤ y := max_le (by linarith) hy
+    linarith
+  · push Not at hx hy
+    have hxy : 0 ≤ x * y := mul_nonneg_of_nonpos_of_nonpos hx.le hy.le
+    have hsum : x + y ≤ 0 := by linarith
+    simp only [max_eq_right hx.le, max_eq_right hy.le, max_eq_left hxy, max_eq_right hsum]
+    linarith
+
+/-- Clipped absolute value `h_c(x) = min |x| c` satisfies (AS) iff `0 ≤ c ≤ 2`. -/
+theorem clipped_abs_satisfiesAS_iff (c : ℝ) :
+    SatisfiesAS (fun x => min |x| c) ↔ 0 ≤ c ∧ c ≤ 2 := by
+  constructor
+  · intro h
+    have h0 := h 0 0
+    simp only [abs_zero, mul_zero, add_zero] at h0
+    have hc0 : 0 ≤ c := by
+      by_contra hneg
+      push Not at hneg
+      have hm : min (0 : ℝ) c = c := min_eq_right hneg.le
+      rw [hm] at h0
+      nlinarith
+    have hc2 : c ≤ 2 := by
+      have hc := h c c
+      dsimp only at hc
+      have habs : |c| = c := abs_of_nonneg hc0
+      have hsq : min |c * c| c = min (c * c) c := by
+        rw [abs_of_nonneg (mul_nonneg hc0 hc0)]
+      have h2c : min |c + c| c = c := by
+        rw [abs_of_nonneg (by linarith : 0 ≤ c + c)]
+        exact min_eq_right (by linarith)
+      rw [habs, min_self, hsq, h2c] at hc
+      by_contra hgt
+      push Not at hgt
+      have hcsq : c ≤ c * c := by nlinarith
+      rw [min_eq_right hcsq] at hc
+      nlinarith
+    exact ⟨hc0, hc2⟩
+  · rintro ⟨hc0, hc2⟩ x y
+    dsimp only
+    have hsub : min |x + y| c ≤ min |x| c + min |y| c := by
+      have htri : |x + y| ≤ |x| + |y| := abs_add_le x y
+      by_cases hx : |x| ≤ c <;> by_cases hy : |y| ≤ c
+      · rw [min_eq_left hx, min_eq_left hy]
+        exact le_trans (min_le_left _ _) htri
+      · push Not at hy
+        rw [min_eq_left hx, min_eq_right hy.le]
+        exact le_trans (min_le_right _ _) (by linarith [abs_nonneg x])
+      · push Not at hx
+        rw [min_eq_right hx.le, min_eq_left hy]
+        exact le_trans (min_le_right _ _) (by linarith [abs_nonneg y])
+      · push Not at hx hy
+        rw [min_eq_right hx.le, min_eq_right hy.le]
+        exact le_trans (min_le_right _ _) (by linarith)
+    by_cases hx : |x| ≤ c <;> by_cases hy : |y| ≤ c
+    · rw [min_eq_left hx, min_eq_left hy]
+      by_cases hxy : |x * y| ≤ c
+      · rw [min_eq_left hxy, abs_mul]
+        rw [min_eq_left hx, min_eq_left hy] at hsub
+        linarith
+      · push Not at hxy
+        rw [min_eq_right hxy.le]
+        have hsum_le : min |x + y| c ≤ c := min_le_right _ _
+        have hprod : |x| * |y| ≤ |x| + |y| := by
+          have hx0 : 0 ≤ |x| := abs_nonneg x
+          have hy0 : 0 ≤ |y| := abs_nonneg y
+          nlinarith
+        linarith
+    · push Not at hy
+      rw [min_eq_right hy.le]
+      have hsum_le : min |x + y| c ≤ c := min_le_right _ _
+      by_cases hc1 : c ≤ 1
+      · have hm0 : 0 ≤ min |x * y| c := le_min (abs_nonneg _) hc0
+        have hmx : 0 ≤ min |x| c := le_min (abs_nonneg _) hc0
+        nlinarith
+      · push Not at hc1
+        have hle_xy : min |x| c ≤ min |x * y| c := by
+          apply min_le_min _ (le_refl c)
+          rw [abs_mul]
+          calc |x| = |x| * 1 := by ring
+            _ ≤ |x| * |y| := mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg x)
+        have hmx : 0 ≤ min |x| c := le_min (abs_nonneg _) hc0
+        nlinarith
+    · push Not at hx
+      rw [min_eq_right hx.le]
+      have hsum_le : min |x + y| c ≤ c := min_le_right _ _
+      by_cases hc1 : c ≤ 1
+      · have hm0 : 0 ≤ min |x * y| c := le_min (abs_nonneg _) hc0
+        have hmy : 0 ≤ min |y| c := le_min (abs_nonneg _) hc0
+        nlinarith
+      · push Not at hc1
+        have hle_xy : min |y| c ≤ min |x * y| c := by
+          apply min_le_min _ (le_refl c)
+          rw [abs_mul]
+          calc |y| = 1 * |y| := by ring
+            _ ≤ |x| * |y| := mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg y)
+        have hmy : 0 ≤ min |y| c := le_min (abs_nonneg _) hc0
+        nlinarith
+    · push Not at hx hy
+      rw [min_eq_right hx.le, min_eq_right hy.le]
+      have hsum_le : min |x + y| c ≤ c := min_le_right _ _
+      by_cases hc1 : c ≤ 1
+      · have hm0 : 0 ≤ min |x * y| c := le_min (abs_nonneg _) hc0
+        nlinarith
+      · push Not at hc1
+        have hxy_ge : c ≤ |x * y| := by
+          rw [abs_mul]
+          nlinarith
+        rw [min_eq_right hxy_ge]
+        nlinarith
+
+/-- Clipped positive part `p_c(x) = min (max x 0) c` satisfies (AS) iff `0 ≤ c ≤ 2`. -/
+theorem clipped_pos_part_satisfiesAS_iff (c : ℝ) :
+    SatisfiesAS (fun x => min (max x 0) c) ↔ 0 ≤ c ∧ c ≤ 2 := by
+  constructor
+  · intro h
+    have h0 := h 0 0
+    simp only [max_self, mul_zero, add_zero] at h0
+    have hc0 : 0 ≤ c := by
+      by_contra hneg
+      push Not at hneg
+      rw [min_eq_right hneg.le] at h0
+      nlinarith
+    have hc2 : c ≤ 2 := by
+      have hc := h c c
+      dsimp only at hc
+      have hm : max c 0 = c := max_eq_left hc0
+      have hsq : max (c * c) 0 = c * c := max_eq_left (mul_nonneg hc0 hc0)
+      have h2c : max (c + c) 0 = c + c := max_eq_left (by linarith)
+      rw [hm, min_self, hsq, h2c, min_eq_right (by linarith : c ≤ c + c)] at hc
+      by_contra hgt
+      push Not at hgt
+      have hcsq : c ≤ c * c := by nlinarith
+      rw [min_eq_right hcsq] at hc
+      nlinarith
+    exact ⟨hc0, hc2⟩
+  · rintro ⟨hc0, hc2⟩ x y
+    dsimp only
+    by_cases hx : 0 ≤ x <;> by_cases hy : 0 ≤ y
+    · have hclip := (clipped_abs_satisfiesAS_iff c).mpr ⟨hc0, hc2⟩ x y
+      dsimp only at hclip
+      rw [abs_of_nonneg hx, abs_of_nonneg hy,
+        abs_of_nonneg (mul_nonneg hx hy), abs_of_nonneg (add_nonneg hx hy)] at hclip
+      rw [max_eq_left hx, max_eq_left hy,
+        max_eq_left (mul_nonneg hx hy), max_eq_left (add_nonneg hx hy)]
+      exact hclip
+    · push Not at hy
+      have hxy : x * y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hx hy.le
+      rw [max_eq_right hy.le, min_eq_left hc0, max_eq_right hxy, min_eq_left hc0]
+      have hle : min (max (x + y) 0) c ≤ min (max x 0) c :=
+        min_le_min (max_le_max (by linarith) (le_refl 0)) (le_refl c)
+      linarith
+    · push Not at hx
+      have hxy : x * y ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hx.le hy
+      rw [max_eq_right hx.le, min_eq_left hc0, max_eq_right hxy, min_eq_left hc0]
+      have hle : min (max (x + y) 0) c ≤ min (max y 0) c :=
+        min_le_min (max_le_max (by linarith) (le_refl 0)) (le_refl c)
+      linarith
+    · push Not at hx hy
+      have hsum : x + y ≤ 0 := by linarith
+      rw [max_eq_right hx.le, max_eq_right hy.le, max_eq_right hsum, min_eq_left hc0]
+      have hm : 0 ≤ min (max (x * y) 0) c := le_min (le_max_right _ _) hc0
+      linarith
+
+end AlzerSalinas
