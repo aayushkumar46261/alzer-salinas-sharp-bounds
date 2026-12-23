@@ -1,4 +1,5 @@
 import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -330,5 +331,113 @@ theorem clipped_pos_part_satisfiesAS_iff (c : ℝ) :
       rw [max_eq_right hx.le, max_eq_right hy.le, max_eq_right hsum, min_eq_left hc0]
       have hm : 0 ≤ min (max (x * y) 0) c := le_min (le_max_right _ _) hc0
       linarith
+
+/-! ## 5. Exact Sharp Global Range `[-1, 2]` for Bounded-Below Solutions with `f(0) > 0` -/
+
+/-- If `f` satisfies (AS) with `f 0 > 0` and takes a value `f x₀ < -1`, then along the
+doubling orbit `2^n * x₀` it diverges to `-∞` at least exponentially fast:
+`f (2^n * x₀) ≤ -1 - 3^n * (-1 - f x₀)` for all `n : ℕ`. -/
+theorem blowup_of_lt_neg_one {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (x₀ : ℝ) (hx₀ : f x₀ < -1) :
+    ∀ n : ℕ, f ((2 : ℝ) ^ n * x₀) ≤ -1 - (3 : ℝ) ^ n * (-1 - f x₀) := by
+  intro n
+  have hε : 0 < -1 - f x₀ := by linarith
+  induction n with
+  | zero =>
+    simp only [pow_zero, one_mul]
+    linarith
+  | succ k ih =>
+    have hstep := hf ((2 : ℝ) ^ k * x₀) ((2 : ℝ) ^ k * x₀)
+    have hsq_le : f (((2 : ℝ) ^ k * x₀) * ((2 : ℝ) ^ k * x₀)) ≤ 2 :=
+      le_two_of_f_zero_pos hf h0 _
+    have hpow : (2 : ℝ) ^ k * x₀ + (2 : ℝ) ^ k * x₀ = (2 : ℝ) ^ (k + 1) * x₀ := by ring
+    rw [hpow] at hstep
+    have h3nn : (0 : ℝ) ≤ (3 : ℝ) ^ k * (-1 - f x₀) := by positivity
+    have h3next : (3 : ℝ) ^ (k + 1) * (-1 - f x₀) = 3 * ((3 : ℝ) ^ k * (-1 - f x₀)) := by ring
+    rw [h3next]
+    nlinarith
+
+/-- **Sharp Global Lower Bound:** Every bounded-below solution of (AS) with `f 0 > 0`
+satisfies `-1 ≤ f x` for all `x : ℝ` (with NO regularity assumption whatsoever). -/
+theorem neg_one_le_of_bddBelow {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ L : ℝ, ∀ x : ℝ, L ≤ f x) (x : ℝ) : -1 ≤ f x := by
+  obtain ⟨L, hL⟩ := hbdd
+  by_contra hlt
+  push Not at hlt
+  set ε : ℝ := -1 - f x with hε_def
+  have hε : 0 < ε := by linarith
+  have hblow := blowup_of_lt_neg_one hf h0 x hlt
+  -- Choose `n : ℕ` so that `3^n * ε > -1 - L`, contradicting `L ≤ f (2^n * x)`.
+  obtain ⟨n, hn⟩ := exists_nat_gt ((-1 - L) / ε)
+  have h3gt : (n : ℝ) ≤ (3 : ℝ) ^ n := by
+    have aux : ∀ m : ℕ, (m : ℝ) ≤ (3 : ℝ) ^ m := by
+      intro m
+      induction m with
+      | zero => norm_num
+      | succ k ih =>
+        push_cast
+        have h1 : (1 : ℝ) ≤ (3 : ℝ) ^ k := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 3)
+        have hpow : (3 : ℝ) ^ (k + 1) = 3 * (3 : ℝ) ^ k := by ring
+        linarith
+    exact aux n
+  have hmul : -1 - L < (n : ℝ) * ε := (div_lt_iff₀ hε).mp hn
+  have hbn := hblow n
+  have hLn := hL ((2 : ℝ) ^ n * x)
+  nlinarith
+
+/-- **Exact Global Range:** Every bounded-below solution of (AS) with `f 0 > 0`
+takes all values in `[-1, 2]`. -/
+theorem global_range_of_bddBelow {f : ℝ → ℝ} (hf : SatisfiesAS f) (h0 : 0 < f 0)
+    (hbdd : ∃ L : ℝ, ∀ x : ℝ, L ≤ f x) (x : ℝ) : -1 ≤ f x ∧ f x ≤ 2 :=
+  ⟨neg_one_le_of_bddBelow hf h0 hbdd x, le_two_of_f_zero_pos hf h0 x⟩
+
+/-- **Sharpness / Extremal Step Family:** For any `a : ℝ`, the step function
+`f_a(x) = if x < 0 then a else 2` satisfies (AS) on all of `ℝ` iff `-1 ≤ a ≤ 2`.
+Taking `a = -1` simultaneously attains both sharp bounds `-1` and `2`. -/
+theorem step_satisfiesAS_iff (a : ℝ) :
+    SatisfiesAS (fun x => if x < 0 then a else 2) ↔ -1 ≤ a ∧ a ≤ 2 := by
+  constructor
+  · intro h
+    have h1 := h (-1) (-1)
+    dsimp only at h1
+    have hm1 : (-1 : ℝ) < 0 := by norm_num
+    have hpos : ¬((-1 : ℝ) * (-1) < 0) := by norm_num
+    have hneg : (-1 : ℝ) + (-1) < 0 := by norm_num
+    simp only [hm1, hpos, hneg, ↓reduceIte] at h1
+    constructor <;> nlinarith
+  · rintro ⟨ha1, ha2⟩ x y
+    dsimp only
+    by_cases hx : x < 0 <;> by_cases hy : y < 0
+    · have hxy : ¬(x * y < 0) := not_lt.mpr (mul_nonneg_of_nonpos_of_nonpos hx.le hy.le)
+      have hsum : x + y < 0 := by linarith
+      simp only [hx, hy, hxy, hsum, ↓reduceIte]
+      nlinarith
+    · push Not at hy
+      have hxy : x * y ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hx.le hy
+      by_cases hy0 : y = 0
+      · subst hy0
+        have hnot0 : ¬((0 : ℝ) < 0) := lt_irrefl 0
+        simp only [hx, hnot0, mul_zero, add_zero, ↓reduceIte]
+        linarith
+      · have hypos : 0 < y := lt_of_le_of_ne hy (Ne.symm hy0)
+        have hxylt : x * y < 0 := mul_neg_of_neg_of_pos hx hypos
+        simp only [hx, not_lt.mpr hy, hxylt, ↓reduceIte]
+        split_ifs <;> linarith
+    · push Not at hx
+      have hxy : x * y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hx hy.le
+      by_cases hx0 : x = 0
+      · subst hx0
+        have hnot0 : ¬((0 : ℝ) < 0) := lt_irrefl 0
+        simp only [hy, hnot0, zero_mul, zero_add, ↓reduceIte]
+        linarith
+      · have hxpos : 0 < x := lt_of_le_of_ne hx (Ne.symm hx0)
+        have hxylt : x * y < 0 := mul_neg_of_pos_of_neg hxpos hy
+        simp only [not_lt.mpr hx, hy, hxylt, ↓reduceIte]
+        split_ifs <;> linarith
+    · push Not at hx hy
+      have hxy : ¬(x * y < 0) := not_lt.mpr (mul_nonneg hx hy)
+      have hsum : ¬(x + y < 0) := not_lt.mpr (add_nonneg hx hy)
+      simp only [not_lt.mpr hx, not_lt.mpr hy, hxy, hsum, ↓reduceIte]
+      norm_num
 
 end AlzerSalinas

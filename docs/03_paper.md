@@ -107,7 +107,39 @@ Special cases include:
 
 ---
 
-## 5. Lean 4 Formal Verification & Novelty Assessment
+## 5. Exact Sharp Global Range $[-1, 2]$ for Bounded-Below Solutions with $f(0) > 0$
+
+In Fechner (2022/2023), it was proved that solutions of (AS) with mild regularity and $f(0) \neq 0$ are globally bounded, leaving open the optimal bounds. Here we determine the **exact, unimprovable global range $[-1, 2]$** for all bounded-below solutions with $f(0) > 0$ (with *no* continuity, differentiability, or measurability assumed!).
+
+**Theorem 5 (Exponential Blowup Below $-1$).** *Let $f : \mathbb{R} \to \mathbb{R}$ satisfy (AS) with $f(0) > 0$. If there exists $x_0 \in \mathbb{R}$ with $f(x_0) < -1$, then setting $\varepsilon := -1 - f(x_0) > 0$, we have*
+$$f(2^n x_0) \le -1 - 3^n \varepsilon \qquad \text{for all } n \in \mathbb{N}.$$
+
+*Proof.* By induction on $n$. For $n = 0$, $f(x_0) = -1 - \varepsilon$. Assuming $f(2^k x_0) \le -1 - 3^k \varepsilon$, set $t = 2^k x_0$ in (AS) with $(x, y) = (t, t)$:
+$$f(t)^2 - f(t^2) \le 2f(t) - f(2t) \implies f(2t) \le f(t^2) - (f(t) - 1)^2 + 1.$$
+By Theorem 1, $f(t^2) \le 2$. Writing $f(t) = -1 - s$ with $s \ge 3^k \varepsilon > 0$, we obtain
+$$f(2t) \le 3 - (-2 - s)^2 = -1 - 4s - s^2 \le -1 - 3s \le -1 - 3^{k+1} \varepsilon. \qquad \square$$
+
+**Corollary 5.1 (Exact Global Range).** *Every bounded-below solution $f : \mathbb{R} \to \mathbb{R}$ of (AS) with $f(0) > 0$ satisfies*
+$$-1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R}.$$
+
+*Proof.* The upper bound is Theorem 1. If $f(x_0) < -1$, Theorem 5 yields $f(2^n x_0) \le -1 - 3^n \varepsilon \to -\infty$, contradicting boundedness below. $\square$
+
+**Theorem 6 (Sharpness — Extremal Step Family).** *For any $a \in \mathbb{R}$, the step function*
+$$f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{cases}$$
+*satisfies (AS) for all $x, y \in \mathbb{R}$ if and only if $-1 \le a \le 2$. In particular, $f_{-1}$ simultaneously attains both sharp bounds $-1$ and $2$.*
+
+*Proof.*
+*Necessity:* Evaluating at $(x, y) = (-1, -1)$ gives $a^2 - 2 \le 2a - a = a$, i.e., $(a + 1)(a - 2) \le 0$, so $-1 \le a \le 2$.
+
+*Sufficiency:* Check the four sign cases of $(x, y)$:
+1. $x \ge 0, y \ge 0$: LHS $= 4 - 2 = 2 = 2 + 2 - 2 =$ RHS.
+2. $x < 0, y < 0$: $xy > 0, x+y < 0$, so LHS $= a^2 - 2 \le a = a + a - a =$ RHS since $(a+1)(a-2) \le 0$.
+3. $x < 0, y \ge 0$: if $y = 0$, LHS $= 2a - 2 \le 2 = a + 2 - a =$ RHS since $a \le 2$. If $y > 0$, then $xy < 0$, so LHS $= 2a - a = a \le a + 2 - f_a(x+y) =$ RHS since $f_a(x+y) \le 2$.
+4. $x \ge 0, y < 0$: symmetric to Case 3. $\square$
+
+---
+
+## 6. Lean 4 Formal Verification & Novelty Assessment
 
 Every theorem in Sections 2–4 (Theorems 1–4, Corollaries 2.1–2.2, and the equivalent shifted formulation) is formalized in [AlzerSalinas.lean](file:///C:/Users/lazyd/.gemini/antigravity/scratch/alzer-salinas-inequality/lean/AlzerSalinas.lean) using Lean `v4.37.1` and Mathlib `v4.37.1`, with no `sorry`, no `admit`, and no custom axioms.
 
