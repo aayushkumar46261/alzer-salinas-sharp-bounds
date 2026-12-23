@@ -1,7 +1,12 @@
 \documentclass[11pt,reqno]{amsart}
 
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{needspace}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -151,6 +156,7 @@ At $(x,y) = (-1,-1)$, \eqref{eq:AS} yields $a^2 - 2 \le 2a - a = a$, i.e., $(a+1
 \end{enumerate}
 \end{proof}
 
+\needspace{5\baselineskip}
 \begin{theorem}[Rigid attainment of $-1$ and rational exclusion on $\Q_{>0}$]\label{thm:rational}
 Assume $f \colon \R \to \R$ satisfies \eqref{eq:AS} with $f(0) > 0$ and is bounded below on some $[a,\infty)$.
 \begin{enumerate}
@@ -194,6 +200,7 @@ so $h(x)h(y) \le h(xy)$.
 \end{proof}
 
 \begin{proposition}[Continuous non-trivial solutions with $f(0) = 0$]
+\leavevmode
 \begin{enumerate}
   \item Both $|x|$ and $\max(x, 0)$ satisfy \eqref{eq:AS}, showing that differentiability at $0$ is indispensable in \cite{AlzerSalinas2020} and \cite{Fechner2023}.
   \item For any $c \in \R$, both $\min(|x|, c)$ and $\min(\max(x,0), c)$ satisfy \eqref{eq:AS} on $\R$ if and only if $0 \le c \le 2$.
