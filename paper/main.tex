@@ -1,0 +1,210 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[Sharp Global Bounds for the Alzer--Salinas Inequality]{Sharp Global Bounds and Rational Exclusion for the Alzer--Salinas Functional Inequality}
+
+\author{Aayush Kumar}
+\date{December 23, 2026}
+
+\subjclass[2020]{Primary 39B62; Secondary 26D15, 68V20}
+\keywords{functional inequality, Alzer--Salinas inequality, sharp bounds, Lean 4, Mathlib}
+
+\begin{document}
+
+\begin{abstract}
+We study the Alzer--Salinas functional inequality
+\[
+  f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x,y \in \R)
+\]
+for real-valued functions $f \colon \R \to \R$. Alzer and Salinas (2020) classified solutions assuming differentiability at $0$ together with global convexity or concavity. Fechner (2023) proved that when $f(0) = 0$ and $f$ is differentiable at $0$, either $f \equiv 0$ or $f = \mathrm{id}$; and when $f(0) \neq 0$ (under mild regularity such as finite limits at $\pm 4$), $f$ is bounded above by $2$ on $\R$, bounded below by $-1$ on $(0,\infty)$, and bounded below by $-6$ on $\R$. Fechner also established the universal strip $2 - \sqrt{2} \le f(x) \le \sqrt{2}$.
+
+Our main contribution improves Fechner's global lower bound on $\R$ from $-6$ to the exact sharp constant $-1$, under a strictly weaker hypothesis requiring no continuity, differentiability, or limit assumption beyond boundedness below on some right half-line $[a,\infty)$. Specifically, we prove that: (i) if $f(0) > 0$ and $f(x_0) < -1$, then $f(2^n x_0) \le -1 - 3^n(-1 - f(x_0))$ for all $n \in \N$; (ii) if $f(0) > 0$ and $f$ is bounded below on $[a,\infty)$ for some $a \in \R$, then $-1 \le f(x) \le 2$ for all $x \in \R$; (iii) the step family $f_a(x) = a$ ($x < 0$), $2$ ($x \ge 0$) satisfies the inequality iff $-1 \le a \le 2$, so $f_{-1}$ simultaneously attains both sharp bounds; and (iv) under tail boundedness below, $f(x_0) = -1$ forces $f(m x_0) = -1$ and $f(m x_0^2) = 2$ for every integer $m \ge 1$, implying $f(p/q) > -1$ for all $p/q \in \Q_{>0}$. We also record unconditional hyperbola/pointwise bounds and explicit real-analytic and piecewise-linear solution families. All theorems are formally verified in Lean~4.37.1 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Reformulation}
+
+We consider real-valued functions $f \colon \R \to \R$ satisfying the Alzer--Salinas functional inequality \cite{AlzerSalinas2020}:
+\begin{equation}\label{eq:AS}
+  f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad \text{for all } x, y \in \R.
+\end{equation}
+The inequality compares the multiplicative defect $f(x)f(y) - f(xy)$ with the additive defect $f(x) + f(y) - f(x+y)$. A search across OpenAlex, Semantic Scholar, and Crossref through December~22, 2026 locates only one paper citing \cite{AlzerSalinas2020}---namely \cite{Fechner2023}---and zero papers citing \cite{Fechner2023}.
+
+Setting $g(x) := f(x) - 1$, expanding \eqref{eq:AS}, and canceling $g(x) + g(y) + 1$ yields the equivalent shifted formulation
+\begin{equation}\label{eq:AS-shifted}
+  g(x)g(y) + g(x+y) - g(xy) \le 1 \qquad \text{for all } x, y \in \R.
+\end{equation}
+
+\section{Preliminaries and Unconditional Bounds}
+
+The upper bound $f(x) \le 2$ when $f(0) > 0$ is already established in \cite{Fechner2023}; we include the short proof for completeness.
+
+\begin{proposition}[Bounds at $0$ and upper bound]
+Let $f \colon \R \to \R$ satisfy \eqref{eq:AS}.
+\begin{enumerate}
+  \item $0 \le f(0) \le 2$.
+  \item If $f(0) > 0$, then $f(x) \le 2$ for all $x \in \R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Evaluating \eqref{eq:AS} at $(0,0)$ yields $f(0)(f(0) - 2) \le 0$, so $0 \le f(0) \le 2$. Evaluating \eqref{eq:AS} at $(x,0)$ yields $f(0)(f(x) - 2) \le 0$; if $f(0) > 0$, dividing by $f(0)$ gives $f(x) \le 2$.
+\end{proof}
+
+\begin{proposition}[Unconditional hyperbola and pointwise bounds]
+Let $f \colon \R \to \R$ be any solution of \eqref{eq:AS} (with no regularity or boundedness assumptions).
+\begin{enumerate}
+  \item $0 \le f(2) \le 2$.
+  \item For every $x \in \R \setminus \{1\}$, $\bigl(f(x) - 1\bigr)\bigl(f\!\left(\frac{x}{x-1}\right) - 1\bigr) \le 1$.
+  \item If $f(0) > 0$, then $0 \le f(1) \le 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) At $(x,y) = (2,2)$ we have $xy = x+y = 4$, so $f(4)$ cancels and \eqref{eq:AS} reduces to $f(2)^2 \le 2f(2)$.
+(2) For $x \neq 1$, $y := \frac{x}{x-1}$ satisfies $xy = x+y$, so $f(xy)$ cancels and \eqref{eq:AS} reduces to $(f(x)-1)(f(y)-1) \le 1$.
+(3) At $(x,y) = (1,1)$, \eqref{eq:AS} gives $f(1)^2 - f(1) \le 2f(1) - f(2) \le 2f(1)$ by part~(1), forcing $f(1) \ge 0$; Proposition~1 gives $f(1) \le 2$.
+\end{proof}
+
+\section{Main Results: Sharp Global Range $[-1,2]$ and Rational Exclusion}
+
+\begin{lemma}[Doubling-orbit blowup]\label{lem:blowup}
+Let $f \colon \R \to \R$ satisfy \eqref{eq:AS} with $f(0) > 0$. If $f(x_0) < -1$ for some $x_0 \in \R$, then setting $\varepsilon := -1 - f(x_0) > 0$,
+\[
+  f(2^n x_0) \le -1 - 3^n \varepsilon \qquad \text{for all } n \in \N.
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on $n$. The base case $n = 0$ holds with equality. Assuming $f(t) \le -1 - 3^k \varepsilon$ for $t := 2^k x_0$, write $f(t) = -1 - s$ with $s \ge 3^k \varepsilon > 0$. Evaluating \eqref{eq:AS} at $(t,t)$ and using $f(t^2) \le 2$ (Proposition~1) gives
+\[
+  f(2t) \le f(t^2) - f(t)^2 + 2f(t) \le 2 - (1+s)^2 - 2(1+s) = -1 - 4s - s^2 \le -1 - 3s \le -1 - 3^{k+1}\varepsilon. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Eventual-tail sharp global range]\label{thm:range}
+Let $f \colon \R \to \R$ satisfy \eqref{eq:AS} with $f(0) > 0$. If there exist $a, L \in \R$ such that $f(x) \ge L$ for all $x \ge a$ (equivalently, $\liminf_{x \to +\infty} f(x) > -\infty$, with no assumption whatsoever on $(-\infty, a)$), then
+\[
+  -1 \le f(x) \le 2 \qquad \text{for all } x \in \R.
+\]
+\end{theorem}
+
+\begin{proof}
+The upper bound is Proposition~1.
+
+\emph{Step 1 ($x > 0$).} Suppose for contradiction that $f(t) < -1$ for some $t > 0$, and set $\varepsilon := -1 - f(t) > 0$. Choose $n \in \N$ large enough that $n > \max(a/t, (-1-L)/\varepsilon)$. Since $n \le 2^n$ and $n \le 3^n$, we have $2^n t \ge a$ and $3^n \varepsilon > -1 - L$. Lemma~\ref{lem:blowup} yields
+\[
+  L \le f(2^n t) \le -1 - 3^n \varepsilon < L,
+\]
+a contradiction. Thus $f(t) \ge -1$ for all $t > 0$.
+
+\emph{Step 2 ($x \le 0$).} For $x = 0$, $f(0) > 0 > -1$. For $x < 0$, suppose $f(x) < -1$ and set $\varepsilon := -1 - f(x) > 0$. Choose $n \in \N$ with $n > \max(-x, (3+\varepsilon)/\varepsilon)$. Then $2^n + x > 0$, so Step~1 gives $f(2^n + x) \ge -1$. Since $f(2^n) \le 2$ and $f(x) < 0$, we have $f(2^n)f(x) \ge 2f(x)$. Evaluating \eqref{eq:AS} at $(2^n, x)$ gives
+\[
+  2f(x) - f(2^n x) \le f(2^n)f(x) - f(2^n x) \le f(2^n) + f(x) - f(2^n + x) \le 2 + f(x) + 1 = f(x) + 3,
+\]
+so $-f(2^n x) \le 3 - f(x) = 4 + \varepsilon$. On the other hand, Lemma~\ref{lem:blowup} gives $-f(2^n x) \ge 1 + 3^n \varepsilon > 4 + \varepsilon$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Exact sharpness---extremal step family]\label{thm:step}
+For any $a \in \R$, the step function
+\[
+  f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{cases}
+\]
+satisfies \eqref{eq:AS} for all $x, y \in \R$ if and only if $-1 \le a \le 2$. In particular, $f_{-1}$ simultaneously attains both sharp bounds $-1$ and $2$.
+\end{theorem}
+
+\begin{proof}
+At $(x,y) = (-1,-1)$, \eqref{eq:AS} yields $a^2 - 2 \le 2a - a = a$, i.e., $(a+1)(a-2) \le 0$, so $-1 \le a \le 2$. Conversely, assume $-1 \le a \le 2$ and check the four sign cases of $(x,y)$:
+\begin{enumerate}
+  \item $x \ge 0, y \ge 0$: LHS $= 4 - 2 = 2 = 2 + 2 - 2 =$ RHS.
+  \item $x < 0, y < 0$: $xy > 0$ and $x+y < 0$, so LHS $= a^2 - 2 \le a = a + a - a =$ RHS.
+  \item $x < 0, y \ge 0$: if $y = 0$, LHS $= 2a - 2 \le 2 = a + 2 - a =$ RHS; if $y > 0$, then $xy < 0$, so LHS $= 2a - a = a \le a + 2 - f_a(x+y) =$ RHS since $f_a(x+y) \le 2$.
+  \item $x \ge 0, y < 0$: symmetric to case~(3). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Rigid attainment of $-1$ and rational exclusion on $\Q_{>0}$]\label{thm:rational}
+Assume $f \colon \R \to \R$ satisfies \eqref{eq:AS} with $f(0) > 0$ and is bounded below on some $[a,\infty)$.
+\begin{enumerate}
+  \item If $f(x_0) = -1$ for some $x_0 \in \R$, then $f(m x_0) = -1$ and $f(m x_0^2) = 2$ for every integer $m \ge 1$.
+  \item Consequently, $f(p/q) > -1$ for all positive integers $p, q \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:range}, $-1 \le f(t) \le 2$ for all $t \in \R$.
+(1) We induct on $m \ge 1$. For $m = 1$, evaluating \eqref{eq:AS} at $(x_0, x_0)$ yields $1 - f(x_0^2) \le -2 - f(2x_0) \le -1$, so $f(x_0^2) = 2$. Assuming $f(k x_0) = -1$, evaluating \eqref{eq:AS} at $(k x_0, x_0)$ yields $1 - f(k x_0^2) \le -2 - f((k+1)x_0)$, which together with $f(k x_0^2) \le 2$ and $f((k+1)x_0) \ge -1$ forces $f((k+1)x_0) = -1$. Evaluating next at $((k+1)x_0, x_0)$ similarly forces $f((k+1)x_0^2) = 2$.
+(2) If $f(p/q) = -1$ with $p, q \ge 1$, applying part~(1) with $m = p^2$ and $m = pq$ yields
+\[
+  -1 = f\!\left(p^2 \cdot \frac{p}{q}\right) = f\!\left(\frac{p^3}{q}\right) = f\!\left(pq \cdot \frac{p^2}{q^2}\right) = 2,
+\]
+a contradiction.
+\end{proof}
+
+\section{Explicit Solution Families}
+
+\begin{proposition}[Submultiplicative-shift criterion and real-analytic family]
+If $h \colon \R \to (-\infty, 1]$ satisfies $h(x)h(y) \le h(xy)$ for all $x, y \in \R$, then $f(x) := 1 + h(x)$ satisfies \eqref{eq:AS}. In particular:
+\begin{enumerate}
+  \item \textup{(\cite{Fechner2023})} Every arbitrary function $f \colon \R \to [1 - M, 1 + M]$ with $M \ge 0$ and $M^2 + 2M \le 1$ (e.g., $M = \sqrt{2} - 1$) satisfies \eqref{eq:AS}.
+  \item For all $a, b \in [0, 1]$, the bounded real-analytic function
+  \[
+    f_{a,b}(x) := 1 + \frac{a + b x^2}{1 + x^2}
+  \]
+  satisfies \eqref{eq:AS} on $\R$, with $f_{a,b}(0) = 1 + a \in [1,2]$ and $\lim_{|x|\to\infty} f_{a,b}(x) = 1 + b$. In particular, $f_{1,0}(x) = 1 + \frac{1}{1+x^2}$ is non-constant, real-analytic, and attains the sharp upper bound $2$ at $x = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Under \eqref{eq:AS-shifted}, $h(x)h(y) + h(x+y) - h(xy) \le 0 + 1 = 1$. For (1), $|f(t) - 1| \le M$ implies $(f(x)-1)(f(y)-1) + (f(x+y)-1) - (f(xy)-1) \le M^2 + 2M \le 1$. For (2), $h(x) = \frac{a+bx^2}{1+x^2} \le 1$, and writing $u = x^2 \ge 0$, $v = y^2 \ge 0$,
+\begin{align*}
+  &(a+buv)(1+u)(1+v) - (a+bu)(a+bv)(1+uv) \\
+  &\quad = a(1-a)(1+uv) + b(1-b)uv(1+uv) + \bigl(a(1-b)+b(1-a)uv\bigr)(u+v) \ge 0,
+\end{align*}
+so $h(x)h(y) \le h(xy)$.
+\end{proof}
+
+\begin{proposition}[Continuous non-trivial solutions with $f(0) = 0$]
+\begin{enumerate}
+  \item Both $|x|$ and $\max(x, 0)$ satisfy \eqref{eq:AS}, showing that differentiability at $0$ is indispensable in \cite{AlzerSalinas2020} and \cite{Fechner2023}.
+  \item For any $c \in \R$, both $\min(|x|, c)$ and $\min(\max(x,0), c)$ satisfy \eqref{eq:AS} on $\R$ if and only if $0 \le c \le 2$.
+\end{enumerate}
+\end{proposition}
+
+\section{Formal Verification, Attribution, and Open Questions}
+
+All results in Sections~2--4 are formally verified in Lean~\texttt{v4.37.1} with Mathlib~\texttt{v4.37.1} across the modular library \texttt{lean/AlzerSalinas/\{Defs,GlobalBounds,Families\}.lean}, with zero \texttt{sorry}, zero \texttt{admit}, and only the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} (verified via \texttt{lean/Audit.lean}).
+
+\begin{remark}[Attribution caveat]
+Because Springer's full PDFs for \cite{AlzerSalinas2020} and \cite{Fechner2023} were bot-gated during this session, literature comparisons rely on public abstracts, metadata, and indexed excerpts (OpenAlex, Semantic Scholar, Crossref, DNB, \texttt{lodz.pl}, zbMATH) checked through December~22, 2026. The upper bound $2$, the universal strip $[2-\sqrt{2},\sqrt{2}]$, and the lower bound $-1$ on $(0,\infty)$ (along with $-6$ on $\R$ under mild regularity) are explicitly credited to \cite{Fechner2023}.
+\end{remark}
+
+\textbf{Open questions.}
+\begin{enumerate}
+  \item Can the eventual-tail boundedness assumption in Theorem~\ref{thm:range} be removed completely, or does there exist a (necessarily discontinuous and unbounded-below) solution of \eqref{eq:AS} with $f(0) > 0$ taking a value below $-1$?
+  \item Under the hypotheses of Theorem~\ref{thm:range}, can $f(x_0) = -1$ occur at any irrational $x_0 > 0$, or is $f(x) > -1$ on all of $(0,\infty)$?
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
