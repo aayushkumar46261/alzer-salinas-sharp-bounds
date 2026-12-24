@@ -1,8 +1,10 @@
 # Sharp Global Bounds and Rational Exclusion for the Alzer–Salinas Functional Inequality
 
-Complete elementary proofs, context, numerical exploration, and **Lean 4 + Mathlib (`v4.37.1`)** formal verification for the **Alzer–Salinas functional inequality**:
+Complete elementary proofs, context, numerical exploration, and **Lean 4 + Mathlib (`v4.37.1`)** formal verification for the **Alzer–Salinas functional inequality (AS)**:
 
-$$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}). \tag{AS}$$
+$$
+f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}).
+$$
 
 ## Background & Attribution
 
@@ -13,12 +15,24 @@ $$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad (x, y \in \mathbb{R}). \tag{A
 ## Main Results (Verified in Lean 4 + Mathlib, Zero `sorry`, Zero Custom Axioms)
 
 1. **Doubling-Orbit Blowup Lemma** (`blowup_of_lt_neg_one`): If $f(0) > 0$ and $f(x_0) < -1$, then
-   $$f(2^n x_0) \le -1 - 3^n\bigl(-1 - f(x_0)\bigr) \qquad \text{for all } n \in \mathbb{N}.$$
+
+   $$
+   f(2^n x_0) \le -1 - 3^n\bigl(-1 - f(x_0)\bigr) \qquad \text{for all } n \in \mathbb{N}.
+   $$
+
 2. **Eventual-Tail Sharp Global Range `[-1, 2]`** (`global_range_of_bddBelow_tail`): If $f(0) > 0$ and $f$ is bounded below **only on $[a, \infty)$ for some arbitrary $a \in \mathbb{R}$** (equivalently $\liminf_{x\to+\infty} f(x) > -\infty$, with no continuity, differentiability, or assumptions on $(-\infty, a)$), then
-   $$-1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R},$$
+
+   $$
+   -1 \le f(x) \le 2 \qquad \text{for all } x \in \mathbb{R},
+   $$
+
    improving Fechner's global lower bound on $\mathbb{R}$ from **$-6$ to $-1$**.
 3. **Exact Sharpness — Extremal Step Family** (`step_satisfiesAS_iff`): For any $a \in \mathbb{R}$,
-   $$f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{cases}$$
+
+   $$
+   f_a(x) := \begin{cases} a & \text{if } x < 0, \\ 2 & \text{if } x \ge 0 \end{cases}
+   $$
+
    satisfies (AS) on all of $\mathbb{R}$ **if and only if** $-1 \le a \le 2$. Setting $a = -1$ simultaneously attains both sharp bounds $-1$ and $2$.
 4. **Rigid Attainment & Rational Exclusion on $\mathbb{Q}_{>0}$** (`eq_neg_one_forces_int_multiples`, `gt_neg_one_at_pos_rat`): Under tail boundedness below and $f(0) > 0$, any $x_0$ with $f(x_0) = -1$ forces $f(m x_0) = -1$ and $f(m x_0^2) = 2$ for every integer $m \ge 1$. Consequently, **$f(p/q) > -1$ for all positive rationals $p/q \in \mathbb{Q}_{>0}$**.
 

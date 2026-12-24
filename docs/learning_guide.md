@@ -2,9 +2,11 @@
 
 ## 1. The Exact Problem
 
-We study real-valued functions $f : \mathbb{R} \to \mathbb{R}$ satisfying the **Alzer–Salinas functional inequality**:
+We study real-valued functions $f : \mathbb{R} \to \mathbb{R}$ satisfying the **Alzer–Salinas functional inequality (AS)**:
 
-$$f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad \text{for all } x, y \in \mathbb{R}. \tag{AS}$$
+$$
+f(x)f(y) - f(xy) \le f(x) + f(y) - f(x+y) \qquad \text{for all } x, y \in \mathbb{R}.
+$$
 
 ## 2. Plain-English Interpretation
 
@@ -17,13 +19,13 @@ The Alzer–Salinas inequality says:
 
 > **For every pair of real numbers $x$ and $y$, the "multiplicative error" is always less than or equal to the "additive error."**
 
-Notice how clean the **equivalent shifted form** is. Define $g(x) := f(x) - 1$, so $f(x) = g(x) + 1$. Substituting into $\text{(AS)}$ and canceling $g(x) + g(y) + 1$ from both sides gives:
+Notice how clean the **equivalent shifted form (AS')** is. Define $g(x) := f(x) - 1$, so $f(x) = g(x) + 1$. Substituting into $\text{(AS)}$ and canceling $g(x) + g(y) + 1$ from both sides gives:
 
 $$
 \begin{aligned}
 \bigl(g(x) + 1\bigr)\bigl(g(y) + 1\bigr) - \bigl(g(xy) + 1\bigr)
   &\le \bigl(g(x) + 1\bigr) + \bigl(g(y) + 1\bigr) - \bigl(g(x + y) + 1\bigr) \\
-g(x)g(y) + g(x + y) - g(xy) &\le 1 \qquad \text{for all } x, y \in \mathbb{R}. \tag{AS'}
+g(x)g(y) + g(x + y) - g(xy) &\le 1 \qquad \text{for all } x, y \in \mathbb{R}.
 \end{aligned}
 $$
 
@@ -32,7 +34,10 @@ $$
 1. **The zero function** $f(x) \equiv 0$: $\text{LHS} = 0 - 0 = 0$ and $\text{RHS} = 0 + 0 - 0 = 0$. Always holds with equality.
 2. **The identity function** $f(x) = x$: $\text{LHS} = xy - xy = 0$ and $\text{RHS} = x + y - (x + y) = 0$. Always holds with equality.
 3. **Any constant function** $f(x) \equiv c$ with $0 \le c \le 2$: $\text{LHS} = c^2 - c$ and $\text{RHS} = c$. The inequality holds if and only if
-   $$c^2 - c \le c \iff c(c - 2) \le 0 \iff 0 \le c \le 2.$$
+
+   $$
+   c^2 - c \le c \iff c(c - 2) \le 0 \iff 0 \le c \le 2.
+   $$
 
 ## 4. What Is Already Established
 
